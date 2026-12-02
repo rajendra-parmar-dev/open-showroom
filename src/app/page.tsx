@@ -23,7 +23,7 @@ const FACTS = [
 ]
 
 const STEPS = [
-  { title: 'Choose a car', body: 'From a city hatchback to a grand tourer. Each one turns in the studio as you browse, and opens straight out of its card.' },
+  { title: 'Choose a car', body: 'From the seven-seat Fortuner to the flagship Land Cruiser 300. Each one turns in the studio as you browse, and opens straight out of its card.' },
   { title: 'Make it yours', body: 'Try five paints under a glossy clear coat and switch the headlights on. The name on the studio wall changes colour with you.' },
   { title: 'Take the tour', body: 'Pick a feature and the camera flies to it. Step inside and drag to look all the way around the cabin, even behind you.' },
 ]

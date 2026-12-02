@@ -12,6 +12,7 @@ import { along, fitDistance, rotateY } from '@/lib/framing'
 import { CarModel } from './CarModel'
 import { cardHover, cardPoses } from './markers'
 import { Ground } from './Ground'
+import { ModelBoundary } from './ModelBoundary'
 import { ReadySignal } from './ReadySignal'
 import { StudioLights } from './StudioLights'
 
@@ -70,6 +71,7 @@ export default function CardScene({ car, spec, thumb, viewId = car.slug, night, 
   return (
     <>
       <PerspectiveCamera ref={camera} makeDefault fov={VIEW_FOV.outside} near={0.1} far={60} position={along(spec.outsideTarget, VIEW_DIRECTIONS.outside, 8)} />
+      <ModelBoundary key={car.slug} slug={car.slug}>
       <Suspense fallback={null}>
         <StudioLights night={night} />
         <group ref={turntable}>
@@ -79,6 +81,7 @@ export default function CardScene({ car, spec, thumb, viewId = car.slug, night, 
         <Framing spec={spec} car={carRef} thumb={thumb} camera={camera} zoom={zoom} />
         <ReadySignal id={`card-${viewId}`} />
       </Suspense>
+      </ModelBoundary>
     </>
   )
 }

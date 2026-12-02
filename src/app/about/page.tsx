@@ -14,13 +14,13 @@ const SECTIONS = [
     title: 'What it is',
     body: [
       'Open Showroom is a virtual car studio that runs in the browser, with nothing to install. Each car can be turned around, repainted, toured feature by feature and viewed from the driver’s seat.',
-      'The cars are original designs made for this project and licensed 3D models, credited where they appear. They are not vehicles on sale.',
+      'The line-up is Toyota’s, with specifications taken from Toyota India’s published figures. The 3D models are community-made and credited on the Credits page. Open Showroom is independent and not affiliated with Toyota.',
     ],
   },
   {
     title: 'How it is made',
     body: [
-      'Everything you see is drawn live with Three.js, the standard library for 3D on the web. The cars are built in code from a few measurements each, so the body, glass, interior and camera positions all follow from the design.',
+      'Everything you see is drawn live with Three.js, the standard library for 3D on the web. Each car is a compressed 3D model whose paint, glass, lights and camera positions are set up for the showroom.',
       'The lighting copies a photo studio: a soft environment light, long light strips that draw highlights along the paint, a glossy clear coat and a soft shadow under the tyres.',
     ],
   },

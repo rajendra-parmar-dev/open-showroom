@@ -15,17 +15,22 @@ interface StageState {
   /** Views whose 3D content has finished loading, by id. */
   ready: Record<string, boolean>
   sceneError: SceneError
+  /** Cars whose 3D model failed to load (missing file or bad data), by slug. */
+  modelErrors: Record<string, boolean>
   handoff: CardHandoff | null
   setReady: (id: string, ready: boolean) => void
   setSceneError: (error: SceneError) => void
+  setModelError: (slug: string) => void
   setHandoff: (handoff: CardHandoff | null) => void
 }
 
 export const useStage = create<StageState>()((set) => ({
   ready: {},
   sceneError: null,
+  modelErrors: {},
   handoff: null,
   setReady: (id, ready) => set((s) => (s.ready[id] === ready ? s : { ready: { ...s.ready, [id]: ready } })),
   setSceneError: (sceneError) => set({ sceneError }),
+  setModelError: (slug) => set((s) => (s.modelErrors[slug] ? s : { modelErrors: { ...s.modelErrors, [slug]: true } })),
   setHandoff: (handoff) => set({ handoff }),
 }))

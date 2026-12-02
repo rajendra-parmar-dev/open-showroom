@@ -10,6 +10,7 @@ import { useWebGL } from '@/hooks/useWebGL'
 import { countWord } from '@/lib/words'
 import { useStage } from '@/store/useStage'
 import { DomView } from '../three/DomView'
+import { ModelMissing } from '../ui/ModelMissing'
 import { cardHover, cardPoses } from '../three/markers'
 
 const HeroScene = lazy(() => import('../three/HeroScene'))
@@ -98,6 +99,7 @@ export function HeroShowcase() {
               </Suspense>
             )}
           </DomView>
+          <ModelMissing car={car} />
         </Link>
 
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">

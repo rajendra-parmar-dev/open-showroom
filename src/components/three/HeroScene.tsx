@@ -12,6 +12,7 @@ import { along, fitDistance, rotateY } from '@/lib/framing'
 import { CarModel } from './CarModel'
 import { Ground } from './Ground'
 import { cardHover, cardPoses } from './markers'
+import { ModelBoundary } from './ModelBoundary'
 import { ReadySignal } from './ReadySignal'
 import { StudioLights } from './StudioLights'
 
@@ -74,6 +75,7 @@ export default function HeroScene({ car, thumb }: { car: Car; thumb: HTMLElement
   return (
     <>
       <PerspectiveCamera ref={camera} makeDefault fov={VIEW_FOV.outside} near={0.1} far={60} position={along(spec.outsideTarget, VIEW_DIRECTIONS.outside, 8)} />
+      <ModelBoundary key={car.slug} slug={car.slug}>
       <Suspense fallback={null}>
         <StudioLights />
         <group ref={turntable}>
@@ -82,6 +84,7 @@ export default function HeroScene({ car, thumb }: { car: Car; thumb: HTMLElement
         <Ground key={car.slug} length={car.design.length} />
         <ReadySignal id="card-hero" />
       </Suspense>
+      </ModelBoundary>
     </>
   )
 }

@@ -18,6 +18,7 @@ import { HeadlightToggle } from '../ui/HeadlightToggle'
 import { HotspotMarkers } from '../ui/HotspotMarkers'
 import { ChevronLeft } from '../ui/icons'
 import { LoaderView } from '../ui/Loader'
+import { ModelMissing } from '../ui/ModelMissing'
 import { NoWebGL } from '../ui/NoWebGL'
 import { PaintPicker } from '../ui/PaintPicker'
 import { PaintSync } from '../ui/PaintSync'
@@ -157,6 +158,7 @@ export default function ShowroomClient({ slug }: { slug: string }) {
         </div>
       ) : (
         <div className="stage-box pointer-events-none z-20">
+          <ModelMissing car={car} />
           <LoaderView progress={ready ? 100 : 0} visible={!ready && !handoff} delay={0.2} />
         </div>
       )}

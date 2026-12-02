@@ -6,6 +6,7 @@ import { CARS, getCar } from '@/data/cars'
 import { getPaint } from '@/data/paints'
 import { carSpec } from '@/lib/specs'
 import { useLiveCarView } from '../catalog/useLiveCarView'
+import { ModelMissing } from '../ui/ModelMissing'
 import { Reveal } from './Reveal'
 
 /** One car in the line-up: a large live view beside its story, specs and paints. Rows alternate sides. */
@@ -41,6 +42,7 @@ export function LineupRow({ slug, index }: { slug: string; index: number }) {
             className={`object-cover transition-opacity duration-300 ${showPoster ? 'opacity-100' : 'opacity-0'}`}
           />
           {view}
+          <ModelMissing car={car} />
           <span className="absolute top-4 left-4 rounded-button bg-surface px-2.5 py-1 text-sm text-fg-muted tabular-nums">
             {String(index + 1).padStart(2, '0')} / {String(CARS.length).padStart(2, '0')}
           </span>

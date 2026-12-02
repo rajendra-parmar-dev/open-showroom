@@ -16,6 +16,7 @@ import { CaptureOnFrame } from './CaptureOnFrame'
 import { CarModel } from './CarModel'
 import { Ground } from './Ground'
 import { HotspotTracker } from './HotspotTracker'
+import { ModelBoundary } from './ModelBoundary'
 import { ReadySignal } from './ReadySignal'
 import { StudioLights } from './StudioLights'
 
@@ -35,6 +36,7 @@ export default function ShowroomScene({ car, spec, stage, handoff }: { car: Car;
   return (
     <>
       <PerspectiveCamera makeDefault fov={VIEW_FOV.outside} near={0.05} far={60} position={start} />
+      <ModelBoundary key={car.slug} slug={car.slug}>
       <Suspense fallback={null}>
         {/* Until a location's photo has loaded, keep the studio lighting so the car never goes dark. */}
         <Suspense fallback={<StudioLights />}>
@@ -47,6 +49,7 @@ export default function ShowroomScene({ car, spec, stage, handoff }: { car: Car;
         <CaptureOnFrame stage={stage} />
         <ReadySignal id="showroom" />
       </Suspense>
+      </ModelBoundary>
     </>
   )
 }
