@@ -103,7 +103,8 @@ export function buildCarSpec(d: CarDesign, layout?: ModelLayout) {
       shot: { kind: 'orbit', target: [d.width / 2, floorTop + 0.25, eyeZ - 0.1], azimuth: Math.PI / 2 + 0.35, polar: 1.32, distance: 4.6 },
     },
     headlamp: {
-      marker: [headlampX, headlampY + 0.02, -half - 0.07],
+      // Just above the lamp, so it doesn't cover the lamp's glow.
+      marker: [headlampX, headlampY + 0.16, -half - 0.07],
       shot: { kind: 'orbit', target: [headlampX * 0.6, headlampY, -half], azimuth: Math.PI - 0.55, polar: 1.36, distance: 3.6 },
     },
     wheel: {

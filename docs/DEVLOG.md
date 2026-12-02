@@ -152,3 +152,10 @@ Result: both cars stand correctly and repaint only their bodies.
 What I saw: the browser test "Super White" resolved to three buttons on the Fortuner page.
 Root cause: after moving to official colours per car, the picker still listed every paint in the app.
 Fix: the picker takes the car and lists only its own colours. The test caught it before any manual check did.
+
+## 2026-12-02 – v3 – The headlight switch did nothing on the live site
+
+What I saw: switching the headlights on changed nothing visible on the Fortuner or the Land Cruiser.
+Root cause: the fallback glow placed itself in a layout effect that reads the parent car group's ref. React attaches a parent's ref only after its children's layout effects run, so on first mount the ref was null, the effect returned early, and it never ran again. On cars with a lamp material, the lit material was transparent lens glass, which barely changes on screen.
+Fix: the glow is placed on the first frame the car exists, skips parts hidden through a parent, and every car now gets it: a bright lamp core, a soft halo and pools of light on the floor ahead. The lamp marker moved just above the lamp so it no longer covers the glow.
+Result: checked with the lights on for all eight cars; each shows lit lamps at the real lamp position.

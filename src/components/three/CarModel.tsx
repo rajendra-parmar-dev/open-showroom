@@ -255,8 +255,8 @@ export const CarModel = forwardRef<THREE.Group, Props>(function CarModel({ car, 
   return (
     <group ref={group} onPointerDown={onPick}>
       {car.gltf ? <GltfCar model={car.gltf} length={car.design.length} onDoors={setDoors} /> : <ProceduralCar spec={spec} />}
-      {/* No lamp material to light up: place a glow on the real front surface instead. */}
-      {car.gltf && !car.gltf.materials.headlight?.length && <LampGlow car={group} spec={spec} mode={mode} />}
+      {/* Lamp materials alone barely show when lit, and many models have none: add a visible glow and beams. */}
+      {car.gltf && <LampGlow car={group} spec={spec} mode={mode} lightsOn={lightsOn} />}
     </group>
   )
 })
