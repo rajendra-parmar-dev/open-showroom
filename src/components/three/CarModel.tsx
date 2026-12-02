@@ -40,15 +40,17 @@ function GltfCar({ model, length }: { model: GltfModel; length: number }) {
 type Props = {
   car: Car
   spec: CarSpec
-  /** 'showroom' follows the store; 'static' shows the car's default paint with the lights off. */
+  /** 'showroom' follows the store; 'static' shows the car's default paint. */
   mode: 'showroom' | 'static'
+  /** Static views only: show the headlights on. */
+  lightsOn?: boolean
 }
 
 /**
  * The car plus what makes it a configurator: one clear-coat paint material that
  * eases toward the selected paint, and headlights whose glow follows the store.
  */
-export const CarModel = forwardRef<THREE.Group, Props>(function CarModel({ car, spec, mode }, forwardedRef) {
+export const CarModel = forwardRef<THREE.Group, Props>(function CarModel({ car, spec, mode, lightsOn = false }, forwardedRef) {
   const group = useRef<THREE.Group>(null!)
   useImperativeHandle(forwardedRef, () => group.current)
   const reducedMotion = usePrefersReducedMotion()
@@ -95,7 +97,7 @@ export const CarModel = forwardRef<THREE.Group, Props>(function CarModel({ car, 
           if (!m) {
             m = (mat as THREE.MeshStandardMaterial).clone()
             m.emissive = new THREE.Color('#FFF3DC')
-            m.emissiveIntensity = 0
+            m.emissiveIntensity = mode === 'static' && lightsOn ? HEADLIGHT_ON : 0
             cloned.set(mat, m)
             found.push(m)
           }
@@ -114,7 +116,7 @@ export const CarModel = forwardRef<THREE.Group, Props>(function CarModel({ car, 
       console.info('[car] size (m):', box.getSize(new THREE.Vector3()).toArray(), 'min y:', box.min.y)
     }
     return () => found.forEach((m) => m.dispose())
-  }, [paintMaterial, car, parts, mode])
+  }, [paintMaterial, car, parts, mode, lightsOn])
 
   useEffect(() => () => paintMaterial.dispose(), [paintMaterial])
 

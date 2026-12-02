@@ -7,8 +7,9 @@ import { usePrefersDark } from '@/hooks/useMediaQuery'
  * A soft shadow under the tyres. frames={1} renders the depth pass once and
  * keeps the texture, so it costs nothing per frame (the car never moves).
  */
-export function Ground({ length }: { length: number }) {
-  const dark = usePrefersDark()
+export function Ground({ length, night }: { length: number; night?: boolean }) {
+  const prefersDark = usePrefersDark()
+  const dark = night ?? prefersDark
   return (
     <ContactShadows
       position={[0, 0.002, 0]}

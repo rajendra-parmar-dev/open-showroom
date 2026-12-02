@@ -13,8 +13,9 @@ const INTRO_S = 1.2
  * long highlight streaks along the body. With `fadeIn`, the lights fade up over
  * 1.2 s (ease-out) for the intro.
  */
-export function StudioLights({ fadeIn = false }: { fadeIn?: boolean }) {
-  const dark = usePrefersDark()
+export function StudioLights({ fadeIn = false, night }: { fadeIn?: boolean; /** Force the dark-studio look regardless of the device theme. */ night?: boolean }) {
+  const prefersDark = usePrefersDark()
+  const dark = night ?? prefersDark
   const scene = useThree((s) => s.scene)
   const start = useRef<number | null>(null)
   const [done, setDone] = useState(!fadeIn)

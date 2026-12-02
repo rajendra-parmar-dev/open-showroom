@@ -389,6 +389,69 @@ body {
   }
 }
 
+/* ---------- Home ---------- */
+
+/* Hero fills the first screen under the 64 px header. */
+.hero {
+  min-height: max(40rem, calc(100dvh - 4rem));
+  display: grid;
+}
+
+.hero-stage {
+  min-height: 18rem;
+}
+
+/* The car's name on the studio wall, centred behind the car. */
+.hero-word {
+  font-size: clamp(4.5rem, 18vw, 24rem);
+  /* Sit a little above the stage's centre, so the car covers the lower half. */
+  padding-bottom: 6%;
+}
+
+/* Time-to-next-car bar under the active tab. */
+.hero-progress {
+  width: 100%;
+  transform-origin: left;
+  animation-name: hero-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (hover: hover) {
+  .hero-tab:hover {
+    border-color: color-mix(in oklch, var(--text) 30%, transparent);
+  }
+}
+
+/* The footer wordmark spans the width of the screen. */
+.footer-wordmark {
+  font-size: 9.6vw;
+  /* sRGB keeps this grey; mixing near-greys in OKLCH can drift in hue. */
+  color: color-mix(in srgb, var(--text) 10%, var(--surface));
+  margin-bottom: -0.06em;
+  overflow: hidden;
+}
+
+/* A section that is always in the Night palette, whatever the device theme. */
+.theme-night {
+  --surface: #121519;
+  --surface-floor: #0d0f12;
+  --text: #e6e8ea;
+  --text-muted: #a3aab2;
+  --hairline: color-mix(in oklch, #e6e8ea 12%, transparent);
+  color-scheme: dark;
+  background-image: radial-gradient(ellipse 60% 55% at 65% 70%, #1d2329 0%, transparent 70%);
+}
+
 /* ---------- Cursors ---------- */
 
 /* Tailwind 4 resets buttons to the default cursor; anything clickable gets the hand. */

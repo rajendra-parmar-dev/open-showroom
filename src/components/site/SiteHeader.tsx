@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { CARS } from '@/data/cars'
 import { Logo } from './Logo'
 
@@ -12,8 +12,18 @@ const NAV = [
   { href: '/about', label: 'About' },
 ]
 
-/** Sticky site header: wordmark, navigation, and a menu on phones. */
+const scrolledStore = {
+  subscribe: (cb: () => void) => {
+    window.addEventListener('scroll', cb, { passive: true })
+    return () => window.removeEventListener('scroll', cb)
+  },
+  get: () => window.scrollY > 8,
+  server: () => false,
+}
+
+/** Sticky site header: wordmark, navigation, and a menu on phones. Its rule appears once the page scrolls. */
 export function SiteHeader() {
+  const scrolled = useSyncExternalStore(scrolledStore.subscribe, scrolledStore.get, scrolledStore.server)
   const pathname = usePathname()
   // The phone menu belongs to the page it was opened on, so navigating closes it.
   const [openOn, setOpenOn] = useState<string | null>(null)
@@ -33,7 +43,9 @@ export function SiteHeader() {
   }, [open])
 
   return (
-    <header className="sticky top-0 z-40 border-b border-fg/12 bg-surface pt-[env(safe-area-inset-top)]">
+    <header
+      className={`sticky top-0 z-40 border-b bg-surface pt-[env(safe-area-inset-top)] transition-colors duration-300 ${scrolled || open ? 'border-fg/12' : 'border-transparent'}`}
+    >
       <div className="mx-auto flex h-16 items-center justify-between gap-6 px-[var(--margin)]">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">

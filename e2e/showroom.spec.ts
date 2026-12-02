@@ -1,14 +1,18 @@
 import { expect, test } from '@playwright/test'
 
-test('catalog lists every car and a card opens its showroom', async ({ page }) => {
+test('home page lists every car and opens a showroom', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'Explore every car in 3D' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Main' }).first()).toBeAttached()
-  await expect(page.getByRole('contentinfo')).toBeVisible()
-  for (const name of ['Lumo', 'Sorrel', 'Vesper']) await expect(page.getByRole('link', { name: new RegExp(`^${name},`) })).toBeVisible()
+  for (const name of ['Lumo', 'Sorrel', 'Vesper']) await expect(page.getByRole('heading', { level: 3, name })).toBeAttached()
+  await expect(page.getByRole('contentinfo')).toBeAttached()
   await expect(page.locator('canvas')).toBeAttached({ timeout: 15_000 })
 
-  await page.getByRole('link', { name: /^Sorrel,/ }).click()
+  // The hero's car switcher.
+  await page.getByRole('button', { name: /^Sorrel/ }).click()
+  await expect(page.getByRole('button', { name: /^Sorrel/ })).toHaveAttribute('aria-pressed', 'true')
+
+  await page.getByRole('link', { name: 'Open the Sorrel in 3D' }).click()
   await expect(page).toHaveURL(/\/cars\/sorrel$/)
   await expect(page.getByRole('heading', { level: 1, name: /Sorrel/ })).toBeVisible()
   await page.getByRole('link', { name: 'All cars' }).click()

@@ -34,9 +34,11 @@ Tailwind CSS 4 and Motion**.
 
 ## Features
 
-**Site**
-- Home page with a large live car in the hero, the line-up, and a "How it works" section
-- Sticky header with navigation (a menu on phones), an About page and a full footer
+**Home page**
+- Full-screen hero: the current car turns in the studio with its name in huge type behind it; the three cars take turns (or pick one), and clicking enters its showroom
+- A facts strip counted from the site's own data, then a line-up of large alternating rows, each with a live 3D view, the model's measured dimensions, its paints and a link into 3D
+- "After dark": a dark-studio band with the coupe's headlights on
+- Sticky header (a menu on phones), an About page and a footer with a full-width wordmark; sections fade in as you scroll
 
 **Catalog**
 - Three original cars: **Lumo** (city hatchback), **Sorrel** (compact SUV) and **Vesper** (fastback coupe)
@@ -138,7 +140,7 @@ To try it on a phone on the same Wi-Fi, run `npx next dev -H 0.0.0.0` and open y
 src/
 ├─ app/
 │  ├─ layout.tsx            fonts, metadata, shared 3D canvas, HDR preload
-│  ├─ page.tsx              home: hero, line-up, how it works
+│  ├─ page.tsx              home: hero, facts, line-up, after dark, how it works
 │  ├─ about/page.tsx        about the project
 │  ├─ cars/[slug]/page.tsx  showroom route (prerendered per car)
 │  ├─ not-found.tsx, error.tsx, sitemap.ts, robots.ts, manifest.ts
@@ -146,9 +148,10 @@ src/
 ├─ proxy.ts                 returns a real 404 for unknown car slugs
 ├─ components/
 │  ├─ site/                 SiteHeader, SiteFooter, Logo
-│  ├─ catalog/              CatalogGrid, CarCard, HeroCar
+│  ├─ home/                 HeroShowcase, LineupRow, AfterDark, Reveal
+│  ├─ catalog/              useLiveCarView (live 3D view + card-to-showroom handoff)
 │  ├─ showroom/             ShowroomClient (page shell, card-to-showroom animation)
-│  ├─ three/                StageCanvas, scenes, ProceduralCar, CarModel, CameraRig,
+│  ├─ three/                StageCanvas, Showroom/Card/Hero scenes, ProceduralCar, CarModel, CameraRig,
 │  │                        HotspotTracker, StudioLights, Ground, DevStats
 │  └─ ui/                   PaintPicker, ViewToggle, HeadlightToggle, FeatureStrip,
 │                           FeaturePanel, HotspotMarkers, WallWord, Loader, NoWebGL...
