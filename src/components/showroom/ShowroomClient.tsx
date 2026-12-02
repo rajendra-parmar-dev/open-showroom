@@ -11,7 +11,6 @@ import { useShowroom } from '@/store/useShowroom'
 import { useStage } from '@/store/useStage'
 import { DomView } from '../three/DomView'
 import { Announcer } from '../ui/Announcer'
-import { Credits } from '../ui/Credits'
 import { FeaturePanel, FeatureSheetCard } from '../ui/FeaturePanel'
 import { FeatureStrip } from '../ui/FeatureStrip'
 import { DoorToggle } from '../ui/DoorToggle'
@@ -189,8 +188,12 @@ export default function ShowroomClient({ slug }: { slug: string }) {
           <footer className="dock-hint space-y-3">
             <Hint />
             <ShareActions car={car} className="md:justify-end" />
-            {/* Only a licensed model needs crediting here (CC BY). */}
-            <Credits credits={[car.credit]} />
+            {/* A licensed model's credit (CC BY) lives on the Credits page, linked here. */}
+            {car.credit && (
+              <Link href="/credits" className="text-sm text-fg-muted underline decoration-fg/30 underline-offset-2 hover:text-fg">
+                Model credits
+              </Link>
+            )}
           </footer>
         </motion.div>
       )}
