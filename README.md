@@ -189,13 +189,22 @@ npm run test:e2e   # 5 browser tests against the production build
 
 ## Deployment
 
-The project deploys to **Netlify** with zero configuration:
+Works on **Vercel** or **Netlify** with no extra setup. Security headers and asset caching are set in [`next.config.ts`](next.config.ts), so both hosts apply them.
 
-1. Import the GitHub repository in Netlify.
-2. Keep the detected settings. [`netlify.toml`](netlify.toml) runs `npm test && npm run build`, so a failing test blocks a broken deploy.
-3. If the build fails on the Node.js version, set the environment variable `NODE_VERSION` to `22`.
+**Vercel**
+1. In the Vercel dashboard choose *Add New → Project* and import this repository.
+2. Keep the detected Next.js settings ([`vercel.json`](vercel.json) runs `npm test && npm run build`, so a failing test blocks a broken deploy).
+3. Every push to `main` deploys to production; every pull request gets its own preview URL.
 
-Netlify's `URL` variable is used for canonical URLs, the sitemap and link previews. `netlify.toml` also sets security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, `Strict-Transport-Security`) and caching for 3D assets.
+Or from a terminal: `npx vercel` (preview) and `npx vercel --prod` (production).
+
+**Netlify**
+1. Import the repository; [`netlify.toml`](netlify.toml) sets the build command.
+2. If the build fails on the Node.js version, set `NODE_VERSION` to `22`.
+
+**Site URL.** Link previews, canonical URLs and the sitemap need the public address. It is picked up automatically on Vercel (`VERCEL_PROJECT_PRODUCTION_URL`) and Netlify (`URL`); for a custom domain set `NEXT_PUBLIC_SITE_URL`, for example `https://showroom.example.com`.
+
+Headers sent on every page: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` and `Strict-Transport-Security`. The HDR and Draco files are cached for a year; posters and link previews for a week.
 
 Not included: a Content Security Policy. Next.js needs inline scripts, so a strict CSP requires per-request nonces, which would make these static pages dynamic.
 
