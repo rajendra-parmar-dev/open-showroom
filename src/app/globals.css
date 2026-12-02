@@ -84,9 +84,16 @@
 
 /* ---------- Base ---------- */
 
-html,
-body {
+/* body is a minimum height, not a fixed one: a fixed 100% made it one screen tall, and the sticky
+   header can't stick past the bottom of its parent, so it scrolled away after the first screen. */
+html {
   height: 100%;
+  /* Jumps to #cars or #how-it-works stop below the 64 px sticky header. */
+  scroll-padding-top: 4.5rem;
+}
+
+body {
+  min-height: 100%;
 }
 
 body {
