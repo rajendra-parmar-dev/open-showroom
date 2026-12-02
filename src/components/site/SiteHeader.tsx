@@ -34,7 +34,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-fg/12 bg-surface pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-6 px-[var(--margin)]">
+      <div className="mx-auto flex h-16 items-center justify-between gap-6 px-[var(--margin)]">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
           {NAV.map((item) => (

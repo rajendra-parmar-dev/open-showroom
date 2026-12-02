@@ -23,9 +23,9 @@ export default function Home() {
     <>
       <SiteHeader />
       <main>
-        <section className="mx-auto grid max-w-[1600px] items-center gap-10 px-[var(--margin)] pt-12 pb-12 md:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:pb-20">
+        <section className="grid w-full items-center gap-10 px-[var(--margin)] pt-12 pb-12 md:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:pb-20">
           <div>
-            <h1 className="font-display text-[2.25rem] leading-[1.02] md:text-6xl">Explore every car in 3D</h1>
+            <h1 className="font-display text-[2.25rem] leading-[1.02] text-balance md:text-6xl">Explore every car in 3D</h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-fg-muted">
               Three cars, one studio. Turn them around, change the paint, tour the details and take a seat inside, on your laptop or your phone.
             </p>
@@ -41,7 +41,7 @@ export default function Home() {
           <HeroCar car={CARS[2]} />
         </section>
 
-        <section id="cars" aria-labelledby="cars-heading" className="mx-auto max-w-[1600px] scroll-mt-20 px-[var(--margin)]">
+        <section id="cars" aria-labelledby="cars-heading" className="w-full scroll-mt-20 px-[var(--margin)]">
           <div className="mb-8 flex items-end justify-between gap-4 border-t border-fg/12 pt-8">
             <h2 id="cars-heading" className="text-2xl font-semibold md:text-3xl">
               The line-up
@@ -51,7 +51,7 @@ export default function Home() {
           <CatalogGrid />
         </section>
 
-        <section id="how-it-works" aria-labelledby="how-heading" className="mx-auto mt-24 max-w-[1600px] scroll-mt-20 px-[var(--margin)]">
+        <section id="how-it-works" aria-labelledby="how-heading" className="mx-auto mt-24 scroll-mt-20 px-[var(--margin)]">
           <div className="border-t border-fg/12 pt-8">
             <h2 id="how-heading" className="text-2xl font-semibold md:text-3xl">
               How it works

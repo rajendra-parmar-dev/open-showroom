@@ -7,7 +7,7 @@ export function SiteFooter() {
   const year = 2026
   return (
     <footer className="mt-24 border-t border-fg/12 bg-surface-floor/40">
-      <div className="mx-auto grid max-w-[1600px] gap-10 px-[var(--margin)] py-12 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid w-full gap-10 px-[var(--margin)] py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-3 lg:col-span-2">
           <Logo />
           <p className="max-w-sm text-sm leading-relaxed text-fg-muted">
@@ -43,11 +43,11 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-fg/12">
-        <div className="mx-auto flex max-w-[1600px] flex-col gap-2 px-[var(--margin)] py-5 text-sm text-fg-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex w-full flex-col gap-2 px-[var(--margin)] py-5 text-sm text-fg-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} Open Showroom</p>
           <p>A concept project. The cars are original designs, not vehicles on sale.</p>
         </div>
-        <Credits credits={CARS.map((c) => c.credit)} className="mx-auto max-w-[1600px] px-[var(--margin)] pb-5" />
+        <Credits credits={CARS.map((c) => c.credit)} className="w-full px-[var(--margin)] pb-5" />
       </div>
     </footer>
   )

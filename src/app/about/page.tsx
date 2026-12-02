@@ -36,7 +36,7 @@ export default function AboutPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-[1600px] px-[var(--margin)] pt-12 md:pt-20">
+      <main className="w-full px-[var(--margin)] pt-12 md:pt-20">
         <h1 className="font-display max-w-3xl text-[2.25rem] leading-[1.05] md:text-6xl">About Open Showroom</h1>
         <div className="mt-12 grid max-w-3xl gap-12">
           {SECTIONS.map((s) => (

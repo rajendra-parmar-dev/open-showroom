@@ -18,7 +18,8 @@
   --hairline: color-mix(in oklch, var(--text) 12%, transparent);
 
   --margin: 1rem;
-  --frame: 1600px;
+  /* Fluid layout: content spans the full width; only the side padding grows. */
+  --frame: 100vw;
   --panel-w: 22.5rem;
 
   color-scheme: light dark;
@@ -58,6 +59,12 @@
   :root {
     --margin: 2rem;
     --panel-w: 22.5rem;
+  }
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --margin: 3rem;
   }
 }
 

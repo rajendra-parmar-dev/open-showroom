@@ -13,7 +13,7 @@ export function HeroCar({ car }: { car: Car }) {
       onClick={onClick}
       {...hover}
       aria-label={`Open the ${car.name} showroom`}
-      className="card-thumb relative block aspect-[4/3] w-full overflow-hidden rounded-panel border border-fg/12"
+      className="card-thumb relative block aspect-[4/3] w-full overflow-hidden rounded-panel border border-fg/12 lg:aspect-[16/10]"
     >
       {view}
     </Link>
