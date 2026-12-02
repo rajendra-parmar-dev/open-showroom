@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { preload } from 'react-dom'
 import { AfterDark } from '@/components/home/AfterDark'
 import { HeroShowcase } from '@/components/home/HeroShowcase'
 import { LineupRow } from '@/components/home/LineupRow'
@@ -17,18 +18,24 @@ export const metadata: Metadata = {
 // Every number here is counted from the data the site runs on.
 const FACTS = [
   { value: String(CARS.length), label: 'cars in the studio' },
-  { value: String(PAINTS.length), label: 'paints, metallic to satin' },
+  { value: String(PAINTS.length), label: 'official colours to try' },
   { value: String(CARS.reduce((n, c) => n + c.features.length, 0)), label: 'features to tour' },
   { value: '360°', label: 'look around every cabin' },
 ]
 
 const STEPS = [
   { title: 'Choose a car', body: 'From the seven-seat Fortuner to the flagship Land Cruiser 300. Each one turns in the studio as you browse, and opens straight out of its card.' },
-  { title: 'Make it yours', body: 'Try five paints under a glossy clear coat and switch the headlights on. The name on the studio wall changes colour with you.' },
+  { title: 'Make it yours', body: 'Try each car in the colours it’s actually sold in and switch the headlights on. The name on the studio wall changes colour with you.' },
   { title: 'Take the tour', body: 'Pick a feature and the camera flies to it. Step inside and drag to look all the way around the cabin, even behind you.' },
 ]
 
 export default function Home() {
+  // Start the hero's 3D files with the page, not after the 3D code has loaded: the first car's
+  // model, its decoder and the studio light. Same request mode as three.js's loaders, so they're reused.
+  const first = CARS[0].gltf
+  for (const href of [first?.url, '/draco/draco_wasm_wrapper.js', '/draco/draco_decoder.wasm', '/hdri/studio-1k.hdr']) {
+    if (href) preload(href, { as: 'fetch', crossOrigin: 'anonymous' })
+  }
   return (
     <>
       <SiteHeader />

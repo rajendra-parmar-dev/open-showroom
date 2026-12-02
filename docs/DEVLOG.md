@@ -159,3 +159,10 @@ What I saw: switching the headlights on changed nothing visible on the Fortuner 
 Root cause: the fallback glow placed itself in a layout effect that reads the parent car group's ref. React attaches a parent's ref only after its children's layout effects run, so on first mount the ref was null, the effect returned early, and it never ran again. On cars with a lamp material, the lit material was transparent lens glass, which barely changes on screen.
 Fix: the glow is placed on the first frame the car exists, skips parts hidden through a parent, and every car now gets it: a bright lamp core, a soft halo and pools of light on the floor ahead. The lamp marker moved just above the lamp so it no longer covers the glow.
 Result: checked with the lights on for all eight cars; each shows lit lamps at the real lamp position.
+
+## 2026-12-02 – v3 – Empty hero on a first visit
+
+What I saw: in a private window the hero showed only the car's name for several seconds, with no car.
+Root cause: nothing was cached, and the hero's car needs about 4.5 MB (model 2.7 MB, studio light 1.5 MB, decoder 0.35 MB). Those downloads only began after the 3D code had loaded.
+Fix: a 25 KB cut-out still of each car, captured from the hero itself, shows at once and fades out when the 3D car is ready (and stays where 3D can't run). The page now asks for the first car's model, decoder and light in its HTML, in the same request mode as three.js's loaders, so they are reused and not fetched twice.
+Result: at 8 Mbps with an empty cache the car is on screen at 2 seconds, and live in 3D before 10.

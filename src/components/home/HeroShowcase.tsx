@@ -1,6 +1,7 @@
 'use client'
 
 import { AnimatePresence, motion } from 'motion/react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useGLTF } from '@react-three/drei'
@@ -100,6 +101,16 @@ export function HeroShowcase() {
               </motion.span>
             </AnimatePresence>
           </div>
+          {/* A still of the car, shown at once and faded out when the 3D car is ready (kept where 3D can't run). */}
+          <Image
+            key={car.slug}
+            src={`/hero/${car.slug}.webp`}
+            alt=""
+            fill
+            sizes="100vw"
+            priority={index === 0}
+            className={`pointer-events-none object-cover transition-opacity duration-500 ${live ? 'opacity-0' : 'opacity-100'}`}
+          />
           <DomView ref={setStage} className="absolute inset-0">
             {webgl && stage && !sceneError && (
               <Suspense fallback={null}>
@@ -110,7 +121,7 @@ export function HeroShowcase() {
           <ModelMissing car={car} />
           {webgl && !live && !sceneError && (
             <span className="pointer-events-none absolute inset-x-0 bottom-6 text-center text-sm text-fg-muted" role="status">
-              Loading the {car.name}…
+              Loading 3D view…
             </span>
           )}
         </Link>
