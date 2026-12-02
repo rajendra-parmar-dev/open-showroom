@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { CatalogGrid } from '@/components/catalog/CatalogGrid'
 import { Credits } from '@/components/ui/Credits'
-import { STUDIO_CREDIT } from '@/data/credits'
 import { CARS } from '@/data/cars'
 
 export const metadata: Metadata = {
@@ -20,9 +19,12 @@ export default function Home() {
         </p>
       </header>
       <CatalogGrid />
-      <footer className="mt-16 border-t border-fg/12 pt-6">
-        <Credits credits={[...CARS.map((c) => c.credit), STUDIO_CREDIT]} />
-      </footer>
+      {/* Only licensed car models need a credit on the page (CC BY); the procedural cars and the CC0 HDR don't. */}
+      {CARS.some((c) => c.credit) && (
+        <footer className="mt-16 border-t border-fg/12 pt-6">
+          <Credits credits={CARS.map((c) => c.credit)} />
+        </footer>
+      )}
     </main>
   )
 }

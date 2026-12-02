@@ -126,7 +126,7 @@ To try it on a phone on the same Wi-Fi, run `npx next dev -H 0.0.0.0` and open y
 - **Cars are data.** Each car is a handful of numbers in [`src/data/cars.ts`](src/data/cars.ts) (length, axles, hood, roof line, tail...). [`src/lib/carSpec.ts`](src/lib/carSpec.ts) derives the body profile, glass, interior, driver's eye, hotspot points and camera shots, and [`ProceduralCar.tsx`](src/components/three/ProceduralCar.tsx) builds the meshes.
 - **Camera.** [`CameraRig.tsx`](src/components/three/CameraRig.tsx) resolves where the camera should be, lifts the control limits for the move, glides with `setLookAt`, then applies the new limits. Distances are fitted to the screen shape, so the car is never cropped on a tall phone. The lens widens from 35° to 60° inside the cabin.
 - **Markers are real buttons.** They live in the DOM (correct Tab order and labels); [`HotspotTracker.tsx`](src/components/three/HotspotTracker.tsx) projects each 3D point every frame and ray-casts every fourth frame for occlusion.
-- **Realism comes from lighting.** A Poly Haven studio HDR plus Lightformer strips rendered into the environment map, `MeshPhysicalMaterial` paint with clear coat, neutral tone mapping so the paint matches its swatch, and a soft contact shadow.
+- **Realism comes from lighting.** A studio HDR plus Lightformer strips rendered into the environment map, `MeshPhysicalMaterial` paint with clear coat, neutral tone mapping so the paint matches its swatch, and a soft contact shadow.
 
 ## Project structure
 
@@ -151,7 +151,7 @@ src/
 ├─ store/                   useShowroom, useStage (Zustand)
 └─ hooks/                   media queries, WebGL detection
 public/
-├─ hdri/studio-1k.hdr       Poly Haven "Studio Small 08", 1k
+├─ hdri/studio-1k.hdr       studio lighting environment (1k HDR)
 ├─ draco/                   self-hosted Draco decoder (for compressed GLB models)
 ├─ cars/*.jpg               catalog posters
 └─ og/*.jpg, og.jpg         link-preview images
@@ -250,5 +250,4 @@ Current Chrome, Edge, Firefox and Safari (desktop and mobile). Browsers without 
 ## Credits
 
 - **Cars:** original designs, built in code for this project.
-- **Studio lighting:** ["Studio Small 08"](https://polyhaven.com/a/studio_small_08) by Poly Haven, [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 - **Typeface:** [Archivo](https://fonts.google.com/specimen/Archivo) by Omnibus-Type, SIL Open Font License, loaded with `next/font`.

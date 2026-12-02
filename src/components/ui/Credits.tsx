@@ -1,9 +1,8 @@
 import type { Credit } from '@/data/cars'
-import { STUDIO_CREDIT } from '@/data/credits'
 
 /**
- * Asset credits. Licensed car models (CC BY) must be credited wherever they are
- * shown; the studio HDR is CC0 and is credited only in the catalog footer, as a courtesy.
+ * Credits for licensed car models (CC BY requires attribution wherever the model
+ * is shown). The CC0 studio HDR needs none and is credited in the README only.
  */
 export function Credits({ credits, className = '' }: { credits: (Credit | undefined)[]; className?: string }) {
   const list = credits.filter((c): c is Credit => !!c)
@@ -26,4 +25,3 @@ export function Credits({ credits, className = '' }: { credits: (Credit | undefi
   )
 }
 
-export { STUDIO_CREDIT }
