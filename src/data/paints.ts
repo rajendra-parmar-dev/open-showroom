@@ -1,10 +1,13 @@
-export type Finish = 'solid' | 'metallic' | 'satin'
+import { CAR_COLOURS, type ColourFinish } from './carColours'
+
+export type Finish = ColourFinish
 export type Tone = 'light' | 'mid' | 'dark'
 
 export type Paint = {
   id: string
   name: string
-  wallWord: string
+  /** Car this colour belongs to. */
+  car: string
   hex: string
   finish: Finish
   tone: Tone
@@ -14,15 +17,29 @@ export type Paint = {
   clearcoatRoughness: number
 }
 
-export const PAINTS: Paint[] = [
-  { id: 'tidewater-blue', name: 'Tidewater Blue', wallWord: 'Tidewater', hex: '#2F5D7C', finish: 'metallic', tone: 'mid', metalness: 0.6, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.04 },
-  { id: 'ember-red', name: 'Ember Red', wallWord: 'Ember', hex: '#A3262A', finish: 'metallic', tone: 'mid', metalness: 0.5, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.04 },
-  { id: 'glacier-white', name: 'Glacier White', wallWord: 'Glacier', hex: '#E9ECEE', finish: 'solid', tone: 'light', metalness: 0, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.03 },
-  { id: 'graphite-grey', name: 'Graphite Grey', wallWord: 'Graphite', hex: '#3A3F44', finish: 'metallic', tone: 'dark', metalness: 0.7, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.04 },
-  { id: 'sage-green', name: 'Sage Green', wallWord: 'Sage', hex: '#7C8B6F', finish: 'satin', tone: 'mid', metalness: 0.3, roughness: 0.55, clearcoat: 0.6, clearcoatRoughness: 0.35 },
-]
+/** Material settings per finish. Clear coat never reaches 0 (that would recompile the shader mid-blend). */
+const FINISH: Record<Finish, Pick<Paint, 'metalness' | 'roughness' | 'clearcoat' | 'clearcoatRoughness'>> = {
+  solid: { metalness: 0, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.03 },
+  metallic: { metalness: 0.6, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.04 },
+  pearl: { metalness: 0.35, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.03 },
+  mica: { metalness: 0.45, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.04 },
+}
 
-export const DEFAULT_PAINT_ID = 'tidewater-blue'
+function toneOf(hex: string): Tone {
+  const n = parseInt(hex.slice(1), 16)
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255)
+  const l = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return l > 0.75 ? 'light' : l < 0.1 ? 'dark' : 'mid'
+}
+
+export const paintId = (car: string, name: string) => `${car}--${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+
+/** Every car's official colours, as paints. */
+export const PAINTS: Paint[] = Object.entries(CAR_COLOURS).flatMap(([car, { colours }]) =>
+  colours.map((c) => ({ id: paintId(car, c.name), name: c.name, car, hex: c.hex, finish: c.finish, tone: toneOf(c.hex), ...FINISH[c.finish] })),
+)
+
+export const DEFAULT_PAINT_ID = PAINTS[0].id
 
 export function getPaint(id: string): Paint {
   return PAINTS.find((p) => p.id === id) ?? PAINTS[0]

@@ -129,7 +129,7 @@ export default function ShowroomClient({ slug }: { slug: string }) {
 
       {/* Layer 1: the studio wall with the paint name. */}
       <motion.div className="stage-box" {...uiFade}>
-        {loaded && <WallWord />}
+        {loaded && <WallWord word={car.name} />}
       </motion.div>
 
       {/* Layer 2: the 3D view. drei draws the scene into this element's rectangle on the shared canvas. */}
@@ -181,7 +181,7 @@ export default function ShowroomClient({ slug }: { slug: string }) {
           {cardInSheet && <FeatureSheetCard car={car} spec={spec} />}
           <ViewToggle className="dock-view" />
           <ScenePicker className="dock-scene" />
-          <PaintPicker className="dock-paint" />
+          <PaintPicker car={car} className="dock-paint" />
           <div className="dock-lights flex flex-wrap items-center gap-x-4">
             <HeadlightToggle />
             {car.gltf?.doors && <DoorToggle />}
@@ -190,12 +190,6 @@ export default function ShowroomClient({ slug }: { slug: string }) {
           <footer className="dock-hint space-y-3">
             <Hint />
             <ShareActions car={car} className="md:justify-end" />
-            {/* A licensed model's credit (CC BY) lives on the Credits page, linked here. */}
-            {car.credit && (
-              <Link href="/credits" className="text-sm text-fg-muted underline decoration-fg/30 underline-offset-2 hover:text-fg">
-                Model credits
-              </Link>
-            )}
           </footer>
         </motion.div>
       )}

@@ -9,7 +9,7 @@ import { Logo } from './Logo'
 const NAV = [
   { href: '/#cars', label: 'Cars' },
   { href: '/#how-it-works', label: 'How it works' },
-  { href: '/about', label: 'About' },
+  { href: '/about', label: 'About us' },
 ]
 
 const scrolledStore = {

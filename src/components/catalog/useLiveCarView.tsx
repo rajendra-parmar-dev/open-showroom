@@ -1,6 +1,6 @@
 'use client'
 
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import type { Car } from '@/data/cars'
 import { useWebGL } from '@/hooks/useWebGL'
 import { buildCarSpec } from '@/lib/carSpec'
@@ -17,6 +17,14 @@ export function useLiveCarView(car: Car, viewId: string, scene: { night?: boolea
   const live = useStage((s) => !!s.ready[`card-${viewId}`])
   const sceneError = useStage((s) => s.sceneError)
   const [thumb, setThumb] = useState<HTMLElement | null>(null)
+  // Load the model only when the view comes within a screen of the viewport; then keep it.
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    if (!thumb || near) return
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setNear(true), { rootMargin: '100% 0px' })
+    io.observe(thumb)
+    return () => io.disconnect()
+  }, [thumb, near])
 
   const onClick = (e: React.MouseEvent) => {
     // Let modified clicks (new tab, new window) behave normally.
@@ -34,7 +42,7 @@ export function useLiveCarView(car: Car, viewId: string, scene: { night?: boolea
   }
   const view = (
     <DomView ref={setThumb} className="absolute inset-0">
-      {webgl && thumb && !sceneError && (
+      {webgl && thumb && near && !sceneError && (
         <Suspense fallback={null}>
           <CardScene car={car} spec={spec} thumb={thumb} viewId={viewId} night={scene.night} zoom={scene.zoom} />
         </Suspense>

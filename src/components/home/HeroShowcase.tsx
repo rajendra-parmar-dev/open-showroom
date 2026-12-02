@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import Link from 'next/link'
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { useGLTF } from '@react-three/drei'
 import { CARS } from '@/data/cars'
 import { getPaint } from '@/data/paints'
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
@@ -31,7 +32,14 @@ export function HeroShowcase() {
   const sceneError = useStage((s) => s.sceneError)
   const car = CARS[index]
   const paint = getPaint(car.defaultPaintId)
-  const cycling = !paused && !reducedMotion
+  const cycling = !paused && !reducedMotion && live
+
+  // While one car is on show, fetch the next one, so the switch never shows an empty stage.
+  useEffect(() => {
+    if (!live) return
+    const next = CARS[(index + 1) % CARS.length].gltf
+    if (next) useGLTF.preload(next.url, next.dracoPath)
+  }, [live, index])
 
   useEffect(() => {
     if (!cycling) return
@@ -100,6 +108,11 @@ export function HeroShowcase() {
             )}
           </DomView>
           <ModelMissing car={car} />
+          {webgl && !live && !sceneError && (
+            <span className="pointer-events-none absolute inset-x-0 bottom-6 text-center text-sm text-fg-muted" role="status">
+              Loading the {car.name}…
+            </span>
+          )}
         </Link>
 
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">

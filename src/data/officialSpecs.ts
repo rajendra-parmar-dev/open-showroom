@@ -92,4 +92,53 @@ export const OFFICIAL_SPECS = {
     source: { label: 'Toyota Kirloskar Motor: Land Cruiser 300 brochure', href: 'https://www.toyotabharat.com/documents/brochures/e-brochure-lc-300.pdf' },
     checked: '2 December 2026',
   },
+  tharRoxx: {
+    rows: [
+      { label: 'Petrol engine', value: '2.0 L mStallion TGDi: 119 kW / 330 Nm (MT), 130 kW @ 5000 rpm / 380 Nm (AT)' },
+      { label: 'Diesel engine', value: '2.2 L mHawk, 4x4: 111.9 kW / 330 Nm (MT), 128.6 kW / 370 Nm (AT)' },
+      { label: 'Length', value: '4428 mm (without spare wheel)' },
+      { label: 'Width', value: '1870 mm' },
+      { label: 'Height', value: '1923 mm' },
+      { label: 'Wheelbase', value: '2850 mm' },
+      { label: 'Track, front and rear', value: '1580 mm' },
+    ],
+    source: { label: 'Mahindra: Thar ROXX owner’s manual and 4x4 price release', href: 'https://auto.mahindra.com/press-release/prices-for-4x4-variants-of-thar-roxx-announced.html' },
+    checked: '2 December 2026',
+  },
+  innovaHycross: {
+    rows: [
+      { label: 'Engine', value: '2.0 L TNGA petrol, 4 cylinders, 1987 cc' },
+      { label: 'Petrol power and torque', value: '128 kW (174 PS), 205 Nm' },
+      { label: 'Strong hybrid', value: 'System output 137 kW (186 PS), e-Drive transmission' },
+      { label: 'Length × width × height', value: '4755 × 1845 × 1790 mm' },
+      { label: 'Wheelbase', value: '2850 mm' },
+      { label: 'Fuel tank', value: '52 L' },
+    ],
+    source: { label: 'Toyota Kirloskar Motor: Innova Hycross', href: 'https://www.toyotabharat.com/showroom/innova/features-specs.html' },
+    checked: '2 December 2026',
+  },
+  creta: {
+    rows: [
+      { label: '1.5 MPi petrol', value: '1497 cc, 84.4 kW (115 PS) @ 6300 rpm, 143.8 Nm @ 4500 rpm' },
+      { label: '1.5 CRDi diesel', value: '1493 cc, 85 kW (116 PS), 250 Nm @ 1500–2750 rpm' },
+      { label: '1.5 turbo GDi petrol', value: '1482 cc, 117.5 kW (160 PS), 253 Nm @ 1500–3500 rpm' },
+      { label: 'Length × width × height', value: '4330 × 1790 × 1635 mm (with roof rails)' },
+      { label: 'Wheelbase', value: '2610 mm' },
+      { label: 'Fuel tank', value: '50 L' },
+    ],
+    source: { label: 'Hyundai India: Creta specifications', href: 'https://www.hyundai.com/in/en/find-a-car/creta/specification' },
+    checked: '2 December 2026',
+  },
+  // The 3D model is the 4th-generation City, so these are Honda India's figures for that car.
+  city: {
+    rows: [
+      { label: 'Generation', value: '4th generation (2017 update)' },
+      { label: 'Engine', value: '1.5 L i-VTEC petrol' },
+      { label: 'Power', value: '119 PS @ 6600 rpm' },
+      { label: 'Torque', value: '145 Nm @ 4600 rpm' },
+      { label: 'Gearbox', value: '5-speed manual or CVT with 7-speed paddle shifters' },
+    ],
+    source: { label: 'Honda Cars India: New City 2017 launch', href: 'https://www.hondacarindia.com/press-release/honda-cars-india-launches-new-city-2017' },
+    checked: '2 December 2026',
+  },
 } satisfies Record<string, OfficialSpecs>

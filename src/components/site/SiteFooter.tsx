@@ -9,7 +9,7 @@ export function SiteFooter() {
         <div className="space-y-4 md:col-span-5">
           <Logo />
           <p className="max-w-sm text-base leading-relaxed text-fg-muted">
-            A virtual car studio in the browser. Turn each car around, change its paint, tour its features and sit inside, on any screen.
+            India’s popular cars in 3D. Walk around each one, see it in its official colours, tour its features and sit inside, on any screen.
           </p>
           <Link href={`/cars/${CARS[0].slug}`} className="inline-flex min-h-11 items-center rounded-button bg-fg px-5 text-sm font-medium text-surface">
             Open the showroom
@@ -42,7 +42,7 @@ export function SiteFooter() {
             </li>
             <li>
               <Link href="/about" className="hover:text-fg">
-                About this project
+                About us
               </Link>
             </li>
           </ul>
@@ -57,9 +57,6 @@ export function SiteFooter() {
       <div className="border-t border-fg/12">
         <div className="flex flex-col gap-2 px-[var(--margin)] py-6 text-sm text-fg-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Open Showroom</p>
-          <Link href="/credits" className="hover:text-fg">
-            Credits
-          </Link>
         </div>
       </div>
     </footer>

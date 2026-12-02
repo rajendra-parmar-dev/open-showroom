@@ -10,7 +10,8 @@ import { useShowroom } from '@/store/useShowroom'
  * behind the transparent canvas, so the car covers part of it for free.
  * Each word keeps its own paint color while it fades out.
  */
-export function WallWord() {
+/** The car's name on the studio wall, tinted by the chosen colour. */
+export function WallWord({ word }: { word: string }) {
   const paint = getPaint(useShowroom((s) => s.paintId))
   const reducedMotion = usePrefersReducedMotion()
 
@@ -27,7 +28,7 @@ export function WallWord() {
           exit={{ opacity: 0 }}
           transition={{ duration: reducedMotion ? 0 : 0.4, ease: 'easeInOut' }}
         >
-          {paint.wallWord}
+          {word}
         </motion.span>
       </AnimatePresence>
     </div>

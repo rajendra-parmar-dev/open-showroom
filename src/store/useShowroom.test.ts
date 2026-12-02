@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { DEFAULT_PAINT_ID, PAINTS } from '../data/paints'
 import { useShowroom } from './useShowroom'
 
 describe('showroom store', () => {
@@ -7,13 +8,13 @@ describe('showroom store', () => {
   })
 
   it('changes paint to a known id', () => {
-    useShowroom.getState().setPaint('ember-red')
-    expect(useShowroom.getState().paintId).toBe('ember-red')
+    useShowroom.getState().setPaint(PAINTS[1].id)
+    expect(useShowroom.getState().paintId).toBe(PAINTS[1].id)
   })
 
   it('ignores an unknown paint id', () => {
     useShowroom.getState().setPaint('neon-pink')
-    expect(useShowroom.getState().paintId).toBe('tidewater-blue')
+    expect(useShowroom.getState().paintId).toBe(DEFAULT_PAINT_ID)
   })
 
   it('closes the open hotspot when the view changes', () => {
@@ -39,8 +40,8 @@ describe('showroom store', () => {
   })
 
   it('loading a car resets the previous car’s state', () => {
-    useShowroom.setState({ paintId: 'ember-red', view: 'inside', activeHotspot: 'cabin', headlightsOn: true, introDone: true })
-    useShowroom.getState().loadCar('sorrel', 'sage-green')
-    expect(useShowroom.getState()).toMatchObject({ carId: 'sorrel', paintId: 'sage-green', view: 'outside', activeHotspot: null, headlightsOn: false, introDone: false })
+    useShowroom.setState({ paintId: PAINTS[1].id, view: 'inside', activeHotspot: 'cabin', headlightsOn: true, introDone: true })
+    useShowroom.getState().loadCar('hilux', PAINTS[2].id)
+    expect(useShowroom.getState()).toMatchObject({ carId: 'hilux', paintId: PAINTS[2].id, view: 'outside', activeHotspot: null, headlightsOn: false, introDone: false })
   })
 })

@@ -9,9 +9,18 @@ import { getPaint } from '@/data/paints'
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 import type { CarSpec } from '@/lib/carSpec'
 import { useShowroom } from '@/store/useShowroom'
+import { LampGlow } from './LampGlow'
 import { ProceduralCar } from './ProceduralCar'
 
 const HEADLIGHT_ON = 2.5
+
+/** Standard materials for models that ship without real ones (plan values). */
+const RESTYLE = {
+  chrome: new THREE.MeshStandardMaterial({ name: 'restyle_chrome', color: '#FFFFFF', roughness: 0.08, metalness: 1 }),
+  trim: new THREE.MeshStandardMaterial({ name: 'restyle_trim', color: '#15171A', roughness: 0.6, metalness: 0 }),
+  tyre: new THREE.MeshStandardMaterial({ name: 'restyle_tyre', color: '#1A1A1A', roughness: 0.9, metalness: 0 }),
+  interior: new THREE.MeshStandardMaterial({ name: 'restyle_interior', color: '#2A2D31', roughness: 0.85, metalness: 0, envMapIntensity: 0.4 }),
+}
 const HEADLIGHT_RAMP_S = 0.2
 const PROCEDURAL_PARTS = { paint: ['paint'], glass: ['glass'], headlight: ['headlight'], interior: ['interior', 'interior_soft', 'interior_screen', 'interior_carpet'] }
 const PICK_ENABLED =
@@ -55,15 +64,26 @@ function GltfCar({ model, length, onDoors }: { model: GltfModel; length: number;
   }, [scene, model.doors])
   useLayoutEffect(() => onDoors(doors), [doors, onDoors])
   const transform = useMemo(() => {
-    scene.rotation.y = model.rotationY
+    // Stand a Z-up export upright first, then turn it (Euler order YXZ applies X before Y).
+    scene.rotation.set(model.rotationX ?? 0, model.rotationY, 0, 'YXZ')
+    // Hide ground discs, plates and logos before measuring, so they don't skew the size.
+    scene.traverse((o) => {
+      const mesh = o as THREE.Mesh
+      if (!mesh.isMesh) return
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+      if (model.hiddenMeshPattern.test(mesh.name) || mats.some((m) => model.hiddenMaterials?.includes(m.name))) mesh.visible = false
+    })
     scene.updateMatrixWorld(true)
-    const box = new THREE.Box3().setFromObject(scene)
+    const box = new THREE.Box3()
+    scene.traverseVisible((o) => {
+      if ((o as THREE.Mesh).isMesh) box.expandByObject(o)
+    })
     const size = box.getSize(new THREE.Vector3())
     const longest = Math.max(size.x, size.z)
     const scale = Math.abs(longest - length) / length > 0.1 ? length / longest : 1
     const center = box.getCenter(new THREE.Vector3())
     return { scale, position: new THREE.Vector3(-center.x * scale, -box.min.y * scale, -center.z * scale) }
-  }, [scene, model.rotationY, length])
+  }, [scene, model.rotationX, model.rotationY, model.hiddenMeshPattern, model.hiddenMaterials, length])
   return (
     <group position={transform.position} scale={transform.scale}>
       <primitive object={scene} />
@@ -129,6 +149,10 @@ export const CarModel = forwardRef<THREE.Group, Props>(function CarModel({ car, 
       }
       const swap = (mat: THREE.Material) => {
         if (PICK_ENABLED) report.push({ mesh: mesh.name, material: mat.name, type: mat.type })
+        const restyle = car.gltf?.restyle
+        if (restyle) {
+          for (const kind of Object.keys(RESTYLE) as (keyof typeof RESTYLE)[]) if (restyle[kind]?.includes(mat.name)) return RESTYLE[kind]
+        }
         if (is(mat, 'paint') || mat === paintMaterial) {
           const original = mat as THREE.MeshStandardMaterial
           if (original.normalMap && !paintMaterial.normalMap) {
@@ -231,6 +255,8 @@ export const CarModel = forwardRef<THREE.Group, Props>(function CarModel({ car, 
   return (
     <group ref={group} onPointerDown={onPick}>
       {car.gltf ? <GltfCar model={car.gltf} length={car.design.length} onDoors={setDoors} /> : <ProceduralCar spec={spec} />}
+      {/* No lamp material to light up: place a glow on the real front surface instead. */}
+      {car.gltf && !car.gltf.materials.headlight?.length && <LampGlow car={group} spec={spec} mode={mode} />}
     </group>
   )
 })

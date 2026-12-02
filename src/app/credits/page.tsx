@@ -29,7 +29,7 @@ export default function CreditsPage() {
           <section>
             <h2 className="text-xl font-semibold">Specifications</h2>
             <p className="mt-3 text-base leading-relaxed text-fg-muted">
-              Manufacturer figures are taken from each maker’s official website, with the source and date shown beside them. Open Showroom is an independent project and is not affiliated with any car manufacturer.
+              Manufacturer figures are taken from each maker’s official website, with the source and date shown beside them. Open Showroom is independent and not affiliated with any car manufacturer.
             </p>
           </section>
         </div>

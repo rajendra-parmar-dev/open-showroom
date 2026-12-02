@@ -10,7 +10,7 @@ import { PAINTS } from '@/data/paints'
 
 export const metadata: Metadata = {
   title: 'Open Showroom',
-  description: 'A virtual car studio in the browser. Pick a car, change its paint, tour its features, move it outdoors and sit inside the cabin.',
+  description: 'Explore India’s popular cars in 3D. Pick a car, see it in its official colours, tour its features, take it outdoors and sit inside the cabin.',
   alternates: { canonical: '/' },
 }
 

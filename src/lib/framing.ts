@@ -6,7 +6,12 @@ import type { Vec3 } from './carSpec'
  * view, so a car is never cropped on a tall phone or lost on a wide monitor.
  */
 export function fitDistance(object: THREE.Object3D, aspect: number, fovDeg: number) {
-  const box = new THREE.Box3().setFromObject(object)
+  // Only what's visible counts: real models can carry hidden ground discs or plates.
+  const box = new THREE.Box3()
+  object.updateWorldMatrix(true, true)
+  object.traverseVisible((o) => {
+    if ((o as THREE.Mesh).isMesh) box.expandByObject(o)
+  })
   const sphere = box.getBoundingSphere(new THREE.Sphere())
   const vFov = THREE.MathUtils.degToRad(fovDeg)
   const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect)

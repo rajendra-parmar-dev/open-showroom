@@ -8,11 +8,12 @@ describe('car catalog', () => {
     for (const car of CARS) expect(new Set(car.features.map((f) => f.id)).size).toBe(car.features.length)
   })
 
-  it('only uses paints that exist', () => {
+  it('only uses its own official colours', () => {
     const ids = new Set(PAINTS.map((p) => p.id))
     for (const car of CARS) {
       expect(ids.has(car.defaultPaintId)).toBe(true)
-      for (const id of car.paintIds) expect(ids.has(id)).toBe(true)
+      expect(car.paintIds.length).toBeGreaterThan(1)
+      for (const id of car.paintIds) expect(ids.has(id) && id.startsWith(`${car.slug}--`)).toBe(true)
     }
   })
 

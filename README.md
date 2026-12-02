@@ -2,10 +2,11 @@
 
 [![CI](https://github.com/rajendra-parmar-dev/open-showroom/actions/workflows/ci.yml/badge.svg)](https://github.com/rajendra-parmar-dev/open-showroom/actions/workflows/ci.yml)
 
-A 3D car showroom that runs in the browser. Three original cars share one
-virtual photo studio: pick a car from the catalog and its card grows into a
-full showroom, where you can change the paint, take a guided tour of its
-features, switch on the headlights and look all the way around the cabin.
+A 3D car showroom that runs in the browser, with eight real cars sold in India:
+Toyota Fortuner, Land Cruiser 300, Innova Hycross and Hilux, Mahindra Thar ROXX,
+Tata Punch, Hyundai Creta and Honda City. Each car is a detailed 3D model you can
+turn, repaint in its official colours, take outdoors, tour feature by feature and
+sit inside, with the maker's published specifications beside it.
 
 Built with **Next.js 16, React 19, Three.js (React Three Fiber + drei), Zustand,
 Tailwind CSS 4 and Motion**.
@@ -171,6 +172,20 @@ e2e/                        Playwright tests
 
 ## Adding or changing a car
 
+Real cars come from Sketchfab through its official API (token in `.sketchfab-token`, git-ignored):
+
+```bash
+node scripts/sketchfab-search.mjs "toyota hilux"          # find downloadable models and their licences
+node scripts/sketchfab-download.mjs <model-uid> raw-assets/hilux
+scripts/build-model.sh hilux hilux 0.35                    # Draco + WebP, simplify to 35%
+node scripts/inspect-materials.mjs public/models/hilux-v1.glb   # find paint, glass and lamp materials
+node scripts/find-body.mjs public/models/hilux-v1.glb           # which material covers the side panels
+```
+
+Then add a `realCar({...})` entry in `src/data/cars.ts` with the official dimensions, the model's materials and orientation, its credit and its specs, and its colours in `src/data/carColours.ts`.
+
+### Procedural cars
+
 **A new procedural car:** add an entry to `CARS` in [`src/data/cars.ts`](src/data/cars.ts) with a `slug`, names, a `design` (the shape numbers) and its `features`. Each feature points at an anchor (`door`, `headlamp`, `wheel`, `chargePort`, `roofRails`, `rearGlass`, `cabin`, `display`, `rearSeats`), which gives it a marker and a camera shot automatically. Run `npm test`: the geometry test checks that the cabin, wheels and driver's eye make sense. Then add a poster at `public/cars/<slug>.jpg` and a preview at `public/og/<slug>.jpg`.
 
 **A licensed 3D model** (for example a CC BY car from Sketchfab):
@@ -258,5 +273,17 @@ Current Chrome, Edge, Firefox and Safari (desktop and mobile). Browsers without 
 
 ## Credits
 
-- **Cars:** original designs, built in code for this project.
-- **Typeface:** [Archivo](https://fonts.google.com/specimen/Archivo) by Omnibus-Type, SIL Open Font License, loaded with `next/font`.
+3D models (Sketchfab, downloaded through its official API):
+
+| Car | Model | Author | Licence |
+| --- | --- | --- | --- |
+| Toyota Fortuner | [Toyota-fortuner-2023](https://sketchfab.com/3d-models/toyota-fortuner-2023-ca3a3e3658774e819931df84caf0818a) | echobeatstudios | CC BY 4.0 |
+| Toyota Land Cruiser 300 | [2022 Toyota Land Cruiser 300 VX.R](https://sketchfab.com/3d-models/2022-toyota-land-cruiser-300-vxr-3dfcd7904cdb4e52afa3ce59fa59e1a5) | Ddiaz Design | CC BY-NC-SA 4.0 |
+| Toyota Innova Hycross | [Toyota Kijang Innova Zenix 2023](https://sketchfab.com/3d-models/c8e1bbc9292b4e198dba839c32f02fa9) | 3DShowroom | CC BY 4.0 |
+| Toyota Hilux | [Toyota Hilux Revo Prerunner 2021](https://sketchfab.com/3d-models/04ae6d8e07e84f55a9e1d7e3261be171) | Asadawut.Kaewma | CC BY 4.0 |
+| Mahindra Thar ROXX | [Mahindra - Thar Roxx](https://sketchfab.com/3d-models/mahindra-thar-roxx-f85210fe98774b7fab1199d8ee151ead) | ansari_studios | CC BY 4.0 |
+| Tata Punch | [Tata Punch](https://sketchfab.com/3d-models/tata-punch-1a85da7678ba4f708cfbee0d9303c5d7) | RahulD | CC BY 4.0 |
+| Hyundai Creta | [Hyundai Creta](https://sketchfab.com/3d-models/67645b6f549441a786e2b4050dc0268b) | MattDoesBlender | CC BY 4.0 |
+| Honda City | [Honda City (Mk6) HQ interior](https://sketchfab.com/3d-models/f8580ca731e9402f9fe014863115f0af) | niev | CC BY 4.0 |
+
+Locations and studio lighting: Poly Haven HDRIs (CC0). Specifications and colour names: each maker's official Indian website (links in `src/data/officialSpecs.ts` and `src/data/carColours.ts`). Open Showroom is independent and not affiliated with any car maker.

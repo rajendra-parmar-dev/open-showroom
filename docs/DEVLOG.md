@@ -127,3 +127,28 @@ Root cause: with Cache Components the dynamic route streams from a static shell,
 Fix: `src/proxy.ts` matches `/cars/:slug` and rewrites unknown slugs to a path with no route, which renders the not-found page with a real 404.
 Result: e2e "unknown car shows the not-found page" passes; 5 of 5 browser tests pass.
 Commit: [hash]
+
+## 2026-12-02 – v3 – Real cars: a "Fortuner" that was a 4Runner
+
+What I saw: the downloaded "Toyota fortuner" model rendered with a V8 badge and "LIMITED 4WD" lettering: it is a Toyota 4Runner, mislabelled by its uploader.
+Fix: replaced it with "Toyota-fortuner-2023" (CC BY 4.0) and from then on rendered every model before using it, checking it really is the named car.
+What I learned: a model's title is a claim, not a fact; look at the render.
+
+## 2026-12-02 – v3 – Headlights lit the number plate
+
+What I saw: switching the headlights on made the Fortuner's number plate glow.
+What I tried: printed every material's bounds. The material I had picked ("Material.002") sat at the centre of both ends: the plates. The Land Cruiser's "TMI_Light_011" turned out to be shared by the front lamps, tail lamps, mirrors and boot.
+Fix: mapped only front-lamp materials (for the Land Cruiser, its front lamp glass), and for models whose lamps aren't a separate material (Thar ROXX, Creta, Innova), added LampGlow: a ray from in front of the car at the official headlamp height finds the real front surface and a lamp glow is placed on it.
+Result: headlights glow at the lamps on every car.
+
+## 2026-12-02 – v3 – A Z-up model and reused material names
+
+What I saw: the Honda City's bounds were 427 units along Y and 143 along Z: exported lying on its side. The Innova's materials are all called "Attitude_Black_pbr_shaderN", several sharing a name, and three guesses at its body paint coloured the seats or the wheel arches instead.
+Fix: models can now declare a stand-up rotation (applied before the turn, Euler order YXZ). For the Innova, scripts/find-body.mjs counts vertices near the widest point at door height per material; shader55 and shader53 cover the side panels.
+Result: both cars stand correctly and repaint only their bodies.
+
+## 2026-12-02 – v3 – The colour picker showed 36 swatches
+
+What I saw: the browser test "Super White" resolved to three buttons on the Fortuner page.
+Root cause: after moving to official colours per car, the picker still listed every paint in the app.
+Fix: the picker takes the car and lists only its own colours. The test caught it before any manual check did.

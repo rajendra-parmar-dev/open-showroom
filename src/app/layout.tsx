@@ -16,13 +16,13 @@ const archivo = Archivo({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: 'Open Showroom', template: '%s · Open Showroom' },
-  description: 'A virtual car studio in the browser: change the paint, tour the features, move the car outdoors and sit inside.',
+  description: 'Explore India’s popular cars in 3D: official colours and specifications, a feature tour and the view from the driver’s seat.',
   applicationName: 'Open Showroom',
   openGraph: {
     siteName: 'Open Showroom',
     title: 'Open Showroom',
-    description: 'A virtual car studio in the browser, built with Three.js.',
-    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'A studio-lit hatchback in Tidewater Blue in front of a grey wall' }],
+    description: 'Explore India’s popular cars in 3D, in their official colours and with the makers’ own specifications.',
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'A Toyota Land Cruiser 300 in Precious White Pearl in the studio' }],
     type: 'website',
   },
   twitter: { card: 'summary_large_image', images: ['/og.jpg'] },

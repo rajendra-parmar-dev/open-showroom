@@ -1,5 +1,5 @@
 import { OFFICIAL_SPECS, type OfficialSpecs } from './officialSpecs'
-import { PAINTS } from './paints'
+import { realCar, sketchfabCredit } from './realCar'
 
 type V2 = [number, number]
 
@@ -78,10 +78,14 @@ export type GltfModel = {
   url: string
   dracoPath: string
   rotationY: number
+  /** For models exported Z-up: stand them upright first (applied before rotationY). */
+  rotationX?: number
   materials: Partial<Record<'paint' | 'glass' | 'headlight' | 'interior', string[]>>
   hiddenMeshPattern: RegExp
   /** Meshes using these materials are hidden (number plates, logos not covered by the licence). */
   hiddenMaterials?: string[]
+  /** For models shipped without real materials: give named parts standard showroom materials. */
+  restyle?: Partial<Record<'chrome' | 'trim' | 'tyre' | 'interior', string[]>>
   doors?: DoorRig[]
 }
 
@@ -93,16 +97,21 @@ export type ModelLayout = {
 
 export type Credit = { label: string; title: string; author: string; href: string; license: string; licenseHref: string }
 
-export type BodyType = 'hatchback' | 'suv' | 'coupe'
+export type BodyType = 'hatchback' | 'suv' | 'coupe' | 'sedan' | 'mpv' | 'pickup'
 
 export const BODY_TYPES: { id: BodyType; label: string }[] = [
   { id: 'hatchback', label: 'Hatchback' },
   { id: 'suv', label: 'SUV' },
   { id: 'coupe', label: 'Coupe' },
+  { id: 'sedan', label: 'Sedan' },
+  { id: 'mpv', label: 'MPV' },
+  { id: 'pickup', label: 'Pickup' },
 ]
 
 export type Car = {
   slug: string
+  /** Maker, for real cars ("Toyota"). */
+  brand?: string
   name: string
   bodyType: BodyType
   bodyStyle: string
@@ -123,96 +132,215 @@ export type Car = {
   credit?: Credit
 }
 
-const ALL_PAINTS = PAINTS.map((p) => p.id)
 
 export const CARS: Car[] = [
-  {
+  realCar({
     slug: 'fortuner',
+    brand: 'Toyota',
     name: 'Fortuner',
     bodyType: 'suv',
-    bodyStyle: 'Seven-seat SUV',
-    tagline: 'A body-on-frame SUV with a 2.8 L diesel and seven seats.',
-    description: 'Toyota’s ladder-frame SUV for India, offered with a 2.8 L turbo diesel or a 2.7 L petrol engine and three rows of seats.',
-    defaultPaintId: 'graphite-grey',
-    paintIds: ALL_PAINTS,
-    // Toyota India dimensions; exact positions come from the model once it is added (layout).
-    design: {
-      length: 4.795,
-      width: 1.855,
-      frontAxleZ: -1.37,
-      rearAxleZ: 1.375,
-      wheelRadius: 0.385,
-      tyreWidth: 0.265,
-      track: 0.79,
-      rideHeight: 0.3,
-      noseTop: 0.95,
-      hood: [-1.0, 1.15],
-      roofFront: [-0.35, 1.78],
-      roofRear: [1.95, 1.78],
-      tailGlass: [2.2, 1.25],
-      tailTop: [2.33, 1.2],
-      greenhouseWidth: 1.6,
-      roofRails: true,
-    },
-    gltf: {
+    bodyStyle: 'Toyota · Seven-seat SUV',
+    tagline: 'A body-on-frame SUV with a 2.8 L diesel and three rows of seats.',
+    description: 'Toyota’s ladder-frame SUV for India, offered with a 2.8 L turbo diesel or a 2.7 L petrol engine.',
+    shape: 'suv',
+    dims: { length: 4.795, width: 1.855, height: 1.835, wheelbase: 2.745, clearance: 0.22, tyre: 0.77 },
+    defaultColour: 'Platinum White Pearl',
+    model: {
       url: '/models/fortuner-v1.glb',
-      dracoPath: '/draco/',
-      rotationY: 0,
-      materials: {},
-      hiddenMeshPattern: /emblem|logo|badge|plate/i,
+      rotationY: Math.PI,
+      materials: { paint: ['carpaint'] },
+      // This model ships untextured: give its parts real materials.
+      restyle: {
+        chrome: ['chrome', 'chrome_only', 'chrome_int'],
+        trim: ['Material_4', 'Material_164', 'plastic_1', 'plastic_egg', 'material_34', 'Material_25', 'ind_tailighjt'],
+        interior: ['black_int', 'black_metallic_int', 'leather', 'acnt_int', 'stitch'],
+      },
     },
-    officialSpecs: OFFICIAL_SPECS.fortuner,
-    features: [
-      { id: 'paint', anchor: 'door', title: 'Paint', summary: 'Try every colour on the body.', body: 'Change the colour and watch the studio highlights move across the long, flat flanks of the body.' },
-      { id: 'headlamps', anchor: 'headlamp', title: 'Headlamps', summary: 'Switch the lights on.', body: 'The headlamps switch on as you arrive here.', lightsOn: true },
-      { id: 'wheels', anchor: 'wheel', title: 'Wheels', summary: 'A 2745 mm wheelbase.', body: 'The wheels sit 2745 mm apart, and the Fortuner turns in a 5.8 m radius (Toyota India figures).' },
-      { id: 'engine', anchor: 'headlamp', title: '2.8 L diesel', summary: 'Up to 500 Nm with the automatic.', body: 'The 2.8 L turbo diesel makes 204 PS, with 420 Nm in the manual and 500 Nm in the automatic, from 1600 to 2800 rpm (Toyota India figures).' },
-      { id: 'cabin', anchor: 'cabin', title: 'Cabin', summary: 'Sit behind the wheel and look around.', body: 'You are in the driver’s seat. Drag in any direction to look around the cabin.' },
-    ],
-  },
-  {
+    credit: sketchfabCredit('Toyota-fortuner-2023', 'echobeatstudios', 'https://sketchfab.com/3d-models/toyota-fortuner-2023-ca3a3e3658774e819931df84caf0818a', 'CC BY 4.0'),
+    specs: OFFICIAL_SPECS.fortuner,
+    highlight: {
+      title: '2.8 L diesel',
+      summary: 'Up to 500 Nm with the automatic.',
+      body: 'The 2.8 L turbo diesel makes 204 PS, with 420 Nm in the manual and 500 Nm in the automatic, from 1600 to 2800 rpm (Toyota India).',
+    },
+  }),
+  realCar({
     slug: 'land-cruiser-300',
+    brand: 'Toyota',
     name: 'Land Cruiser 300',
     bodyType: 'suv',
-    bodyStyle: 'Full-size SUV',
-    tagline: 'A twin-turbo V6 diesel, a 10-speed automatic and 230 mm of clearance.',
-    description: 'Toyota’s flagship off-roader, with a 3.3 L twin-turbo V6 diesel making 700 Nm and a ten-speed automatic gearbox.',
-    defaultPaintId: 'glacier-white',
-    paintIds: ALL_PAINTS,
-    design: {
-      length: 4.985,
-      width: 1.98,
-      frontAxleZ: -1.4,
-      rearAxleZ: 1.45,
-      wheelRadius: 0.4,
-      tyreWidth: 0.265,
-      track: 0.85,
-      rideHeight: 0.32,
-      noseTop: 1.0,
-      hood: [-1.1, 1.2],
-      roofFront: [-0.35, 1.9],
-      roofRear: [2.0, 1.9],
-      tailGlass: [2.3, 1.3],
-      tailTop: [2.43, 1.25],
-      greenhouseWidth: 1.7,
-      roofRails: true,
-    },
-    gltf: {
+    bodyStyle: 'Toyota · Full-size SUV',
+    tagline: 'A twin-turbo V6 diesel, a ten-speed automatic and 230 mm of clearance.',
+    description: 'Toyota’s flagship off-roader, with a 3.3 L twin-turbo V6 diesel making 700 Nm.',
+    shape: 'suv',
+    dims: { length: 4.985, width: 1.98, height: 1.945, wheelbase: 2.85, clearance: 0.23, tyre: 0.79 },
+    defaultColour: 'Precious White Pearl',
+    model: {
       url: '/models/land-cruiser-300-v1.glb',
-      dracoPath: '/draco/',
-      rotationY: 0,
-      materials: {},
-      hiddenMeshPattern: /emblem|logo|badge|plate/i,
+      rotationY: Math.PI,
+      materials: { paint: ['TMI_1350010001_044'], glass: ['TMI_Glass_011'], headlight: ['TMI_Glass_Light_005'] },
+      hiddenMaterials: ['TMI_Logo_007'],
     },
-    officialSpecs: OFFICIAL_SPECS.landCruiser300,
-    features: [
-      { id: 'paint', anchor: 'door', title: 'Paint', summary: 'Try every colour on the body.', body: 'Change the colour and watch the studio highlights move across the body.' },
-      { id: 'headlamps', anchor: 'headlamp', title: 'Headlamps', summary: 'Switch the lights on.', body: 'The headlamps switch on as you arrive here.', lightsOn: true },
-      { id: 'clearance', anchor: 'wheel', title: '230 mm clearance', summary: 'Built to clear rough ground.', body: 'Toyota India lists 230 mm of ground clearance and a 2850 mm wheelbase.' },
-      { id: 'engine', anchor: 'headlamp', title: 'Twin-turbo V6', summary: '700 Nm from 1600 rpm.', body: 'The 3.3 L twin-turbo V6 diesel makes 227 kW and 700 Nm between 1600 and 2600 rpm, through a ten-speed automatic (Toyota India figures).' },
-      { id: 'cabin', anchor: 'cabin', title: 'Cabin', summary: 'Sit behind the wheel and look around.', body: 'You are in the driver’s seat. Drag in any direction to look around the cabin.' },
-    ],
-  },
+    credit: sketchfabCredit('2022 Toyota Land Cruiser 300 VX.R', 'Ddiaz Design', 'https://sketchfab.com/3d-models/2022-toyota-land-cruiser-300-vxr-3dfcd7904cdb4e52afa3ce59fa59e1a5', 'CC BY-NC-SA 4.0'),
+    specs: OFFICIAL_SPECS.landCruiser300,
+    highlight: {
+      title: 'Twin-turbo V6',
+      summary: '700 Nm from 1600 rpm.',
+      body: 'The 3.3 L twin-turbo V6 diesel makes 227 kW and 700 Nm between 1600 and 2600 rpm, through a ten-speed automatic (Toyota India).',
+    },
+  }),
+  realCar({
+    slug: 'thar-roxx',
+    brand: 'Mahindra',
+    name: 'Thar ROXX',
+    bodyType: 'suv',
+    bodyStyle: 'Mahindra · Five-door off-roader',
+    tagline: 'The five-door Thar, with petrol or diesel and a 2850 mm wheelbase.',
+    description: 'Mahindra’s five-door Thar, offered with a 2.0 L mStallion turbo petrol or a 2.2 L mHawk diesel.',
+    shape: 'suv',
+    dims: { length: 4.428, width: 1.87, height: 1.923, wheelbase: 2.85, clearance: 0.22, tyre: 0.78 },
+    defaultColour: 'Deep Forest',
+    model: {
+      url: '/models/thar-roxx-v1.glb',
+      rotationY: -Math.PI / 2,
+      materials: { paint: ['Carpaint_Flakes_White'], glass: ['Black_Tinted_Glass'] },
+    },
+    credit: sketchfabCredit('Mahindra - Thar Roxx', 'ansari_studios', 'https://sketchfab.com/3d-models/mahindra-thar-roxx-f85210fe98774b7fab1199d8ee151ead', 'CC BY 4.0'),
+    specs: OFFICIAL_SPECS.tharRoxx,
+    highlight: {
+      title: 'mStallion petrol',
+      summary: 'Up to 130 kW and 380 Nm.',
+      body: 'The 2.0 L mStallion turbo petrol makes 130 kW at 5000 rpm and 380 Nm with the automatic (Mahindra).',
+    },
+  }),
+  realCar({
+    slug: 'innova-hycross',
+    brand: 'Toyota',
+    name: 'Innova Hycross',
+    bodyType: 'mpv',
+    bodyStyle: 'Toyota · Seven- and eight-seat MPV',
+    tagline: 'A strong-hybrid people carrier with a 2850 mm wheelbase.',
+    description: 'Toyota’s 2.0 L petrol and strong-hybrid MPV. The model shown is its Indonesian twin, the Innova Zenix, which shares the body.',
+    shape: 'mpv',
+    dims: { length: 4.755, width: 1.845, height: 1.79, wheelbase: 2.85, clearance: 0.185, tyre: 0.7 },
+    defaultColour: 'Blackish Ageha Glass Flake',
+    model: {
+      url: '/models/innova-hycross-v1.glb',
+      // The model's nose points at +Z.
+      rotationY: Math.PI,
+      materials: { paint: ['Attitude_Black_pbr_shader55', 'Attitude_Black_pbr_shader53'], glass: ['Attitude_Black_pbr_shader54'] },
+    },
+    credit: sketchfabCredit('Toyota Kijang Innova Zenix 2023 (highpoly)', '3DShowroom', 'https://sketchfab.com/3d-models/c8e1bbc9292b4e198dba839c32f02fa9', 'CC BY 4.0'),
+    specs: OFFICIAL_SPECS.innovaHycross,
+    highlight: {
+      title: 'Strong hybrid',
+      summary: '137 kW (186 PS) system output.',
+      body: 'The 2.0 L TNGA petrol engine works with an electric motor through an e-Drive transmission, for a combined 137 kW (186 PS) (Toyota India).',
+    },
+  }),
+  realCar({
+    slug: 'hilux',
+    brand: 'Toyota',
+    name: 'Hilux',
+    bodyType: 'pickup',
+    bodyStyle: 'Toyota · Double-cab pickup',
+    tagline: 'A 2.8 L diesel pickup, 5.32 m long, with up to 500 Nm.',
+    description: 'Toyota’s lifestyle pickup for India, with a 2.8 L turbo diesel and a 3085 mm wheelbase.',
+    shape: 'pickup',
+    dims: { length: 5.32, width: 1.855, height: 1.815, wheelbase: 3.085, clearance: 0.29, tyre: 0.78 },
+    defaultColour: 'Emotional Red',
+    model: {
+      url: '/models/hilux-v1.glb',
+      rotationY: Math.PI,
+      materials: { paint: ['carpaint'], glass: ['glass_h', 'windows_glass'], headlight: ['light'] },
+      // Thai number plates and their frames.
+      hiddenMaterials: ['Material_361', 'plate_cover_titanium'],
+    },
+    credit: sketchfabCredit('Toyota Hilux Revo Prerunner 2021', 'Asadawut.Kaewma', 'https://sketchfab.com/3d-models/04ae6d8e07e84f55a9e1d7e3261be171', 'CC BY 4.0'),
+    specs: OFFICIAL_SPECS.hilux,
+    highlight: {
+      title: '2.8 L diesel',
+      summary: '204 hp and up to 500 Nm.',
+      body: 'The 2.8 L turbo diesel makes 204 hp, with 420 Nm in the manual and 500 Nm in the automatic (Toyota India).',
+    },
+  }),
+  realCar({
+    slug: 'punch',
+    brand: 'Tata',
+    name: 'Punch',
+    bodyType: 'suv',
+    bodyStyle: 'Tata · Compact SUV',
+    tagline: 'A 3.9 m SUV with 193 mm of ground clearance and a 366 L boot.',
+    description: 'Tata’s smallest SUV, with a 1.2 L Revotron petrol engine and a five-speed manual or AMT.',
+    shape: 'suv',
+    dims: { length: 3.876, width: 1.742, height: 1.615, wheelbase: 2.445, clearance: 0.193, tyre: 0.64 },
+    defaultColour: 'Tornado Blue',
+    model: {
+      url: '/models/punch-v1.glb',
+      rotationY: Math.PI,
+      materials: { paint: ['EXT_COLORBODY'], glass: ['EXT_WINDOW_GLASS'], headlight: ['EXT_PROJECTOR_LIGHT_GLOW', 'EXT_DRL_LIGHT_GLOW'] },
+      hiddenMaterials: ['EXT_NUMBER_PLATE'],
+    },
+    credit: sketchfabCredit('Tata Punch', 'RahulD', 'https://sketchfab.com/3d-models/tata-punch-1a85da7678ba4f708cfbee0d9303c5d7', 'CC BY 4.0'),
+    specs: OFFICIAL_SPECS.punch,
+    highlight: {
+      title: '193 mm clearance',
+      summary: 'High for a car this size.',
+      body: 'Tata lists 193 mm of unladen ground clearance and a 2445 mm wheelbase for the Punch.',
+    },
+  }),
+  realCar({
+    slug: 'creta',
+    brand: 'Hyundai',
+    name: 'Creta',
+    bodyType: 'suv',
+    bodyStyle: 'Hyundai · Mid-size SUV',
+    tagline: 'Petrol, diesel or turbo petrol, on a 2610 mm wheelbase.',
+    description: 'Hyundai’s mid-size SUV for India, with a 1.5 L petrol, a 1.5 L diesel or a 160 PS 1.5 L turbo petrol.',
+    shape: 'suv',
+    dims: { length: 4.33, width: 1.79, height: 1.635, wheelbase: 2.61, clearance: 0.19, tyre: 0.69 },
+    defaultColour: 'Robust Emerald Pearl',
+    model: {
+      url: '/models/creta-v1.glb',
+      rotationY: -Math.PI / 2,
+      materials: { paint: ['carpaint.004'], glass: ['Windows'] },
+    },
+    credit: sketchfabCredit('Hyundai Creta', 'MattDoesBlender', 'https://sketchfab.com/3d-models/67645b6f549441a786e2b4050dc0268b', 'CC BY 4.0'),
+    specs: OFFICIAL_SPECS.creta,
+    highlight: {
+      title: 'Turbo petrol',
+      summary: '160 PS and 253 Nm.',
+      body: 'The 1.5 L turbo GDi petrol makes 117.5 kW (160 PS) and 253 Nm from 1500 to 3500 rpm (Hyundai India).',
+    },
+  }),
+  realCar({
+    slug: 'honda-city',
+    brand: 'Honda',
+    name: 'City',
+    bodyType: 'sedan',
+    bodyStyle: 'Honda · Sedan, 4th generation',
+    tagline: 'The 4th-generation City, with a 119 PS i-VTEC petrol.',
+    description: 'Honda’s mid-size sedan in its 4th generation (2017 update), with a 1.5 L i-VTEC petrol and a manual or paddle-shift CVT.',
+    shape: 'sedan',
+    dims: { length: 4.44, width: 1.695, height: 1.495, wheelbase: 2.6, clearance: 0.16, tyre: 0.62 },
+    defaultColour: 'Modern Steel Metallic',
+    model: {
+      url: '/models/honda-city-v1.glb',
+      // Exported Z-up with the nose at -Y: stand it up, then turn it to face -Z.
+      rotationX: -Math.PI / 2,
+      rotationY: Math.PI,
+      materials: { paint: ['carpaint'], glass: ['windowglass', 'darkglass'] },
+      hiddenMaterials: ['LicPlate_yellow', 'LicPlate_white', 'LicPlate_blue', 'LicPlate_black'],
+      restyle: { chrome: ['chrome'] },
+    },
+    credit: sketchfabCredit('Honda City (Mk6) HQ interior', 'niev', 'https://sketchfab.com/3d-models/f8580ca731e9402f9fe014863115f0af', 'CC BY 4.0'),
+    specs: OFFICIAL_SPECS.city,
+    highlight: {
+      title: '1.5 L i-VTEC',
+      summary: '119 PS at 6600 rpm.',
+      body: 'The 1.5 L i-VTEC petrol makes 119 PS at 6600 rpm and 145 Nm at 4600 rpm, with a 5-speed manual or a CVT with 7-speed paddle shifters (Honda India, 2017).',
+    },
+  }),
 ]
 
 export function getCar(slug: string): Car | undefined {

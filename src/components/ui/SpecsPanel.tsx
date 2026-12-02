@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { CAR_COLOURS } from '@/data/carColours'
 import type { Car } from '@/data/cars'
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 import { carSpecs } from '@/lib/specs'
@@ -101,6 +102,15 @@ export function SpecsButton({ car }: { car: Car }) {
                   'Measured from the 3D model shown here.'
                 )}
               </p>
+              {CAR_COLOURS[car.slug] && (
+                <p className="mt-3 text-sm leading-relaxed text-fg-muted">
+                  Colour names are the maker’s own (
+                  <a href={CAR_COLOURS[car.slug].source} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                    source
+                  </a>
+                  ); on-screen shades are close matches.
+                </p>
+              )}
             </motion.div>
           </>
         )}

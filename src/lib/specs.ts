@@ -24,7 +24,7 @@ export function carSpecs(car: Car): SpecRow[] {
     { label: 'Ground clearance', value: mm(d.rideHeight - BEVEL) },
     { label: 'Wheels', value: `${inches(d.wheelRadius * 2 * 0.685)} rims` },
     { label: 'Seats', value: spec.rearSeats ? '5' : '2' },
-    { label: 'Paints', value: String(car.paintIds.length) },
+    { label: 'Colours', value: String(car.paintIds.length) },
     { label: 'Features to tour', value: String(car.features.length) },
   ]
 }
