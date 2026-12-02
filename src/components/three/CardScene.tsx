@@ -1,0 +1,73 @@
+'use client'
+
+import { PerspectiveCamera } from '@react-three/drei'
+import { useFrame } from '@react-three/fiber'
+import { Suspense, useEffect, useLayoutEffect, useRef } from 'react'
+import type * as THREE from 'three'
+import { VIEW_DIRECTIONS, VIEW_FOV } from '@/data/cameraViews'
+import type { Car } from '@/data/cars'
+import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
+import type { CarSpec, Vec3 } from '@/lib/carSpec'
+import { along, fitDistance, rotateY } from '@/lib/framing'
+import { CarModel } from './CarModel'
+import { cardHover, cardPoses } from './markers'
+import { Ground } from './Ground'
+import { ReadySignal } from './ReadySignal'
+import { StudioLights } from './StudioLights'
+
+const SPIN = 0.15 // rad/s at rest
+const SPIN_HOVER = 0.6
+
+/** Frames the car for the card's shape, using the same angle and lens as the showroom. */
+function Framing({ spec, car, thumb, camera }: { spec: CarSpec; car: React.RefObject<THREE.Group | null>; thumb: HTMLElement; camera: React.RefObject<THREE.PerspectiveCamera | null> }) {
+  useLayoutEffect(() => {
+    const cam = camera.current
+    if (!cam || !car.current || thumb.clientHeight === 0) return
+    const distance = fitDistance(car.current, thumb.clientWidth / thumb.clientHeight, VIEW_FOV.outside) * 1.04
+    cam.position.set(...along(spec.outsideTarget, VIEW_DIRECTIONS.outside, distance))
+    cam.lookAt(...spec.outsideTarget)
+  }, [spec, car, thumb, camera])
+  return null
+}
+
+/** A slowly turning car for a catalog card. */
+export default function CardScene({ car, spec, thumb }: { car: Car; spec: CarSpec; thumb: HTMLElement }) {
+  const turntable = useRef<THREE.Group>(null)
+  const carRef = useRef<THREE.Group>(null)
+  const camera = useRef<THREE.PerspectiveCamera>(null)
+  const reducedMotion = usePrefersReducedMotion()
+
+  useFrame((_, delta) => {
+    if (reducedMotion || !turntable.current) return
+    turntable.current.rotation.y += delta * (cardHover.get(car.slug) ? SPIN_HOVER : SPIN)
+  })
+
+  // When the card is clicked, the showroom starts from this exact camera pose,
+  // expressed relative to an unrotated car.
+  useEffect(() => {
+    cardPoses.set(car.slug, () => {
+      const cam = camera.current
+      const angle = turntable.current?.rotation.y ?? 0
+      const position = cam ? (cam.position.toArray() as Vec3) : along(spec.outsideTarget, VIEW_DIRECTIONS.outside, 7)
+      return { position: rotateY(position, -angle), target: spec.outsideTarget }
+    })
+    return () => {
+      cardPoses.delete(car.slug)
+    }
+  }, [car.slug, spec])
+
+  return (
+    <>
+      <PerspectiveCamera ref={camera} makeDefault fov={VIEW_FOV.outside} near={0.1} far={60} position={along(spec.outsideTarget, VIEW_DIRECTIONS.outside, 8)} />
+      <Suspense fallback={null}>
+        <StudioLights />
+        <group ref={turntable}>
+          <CarModel ref={carRef} car={car} spec={spec} mode="static" />
+        </group>
+        <Ground length={car.design.length} />
+        <Framing spec={spec} car={carRef} thumb={thumb} camera={camera} />
+        <ReadySignal id={`card-${car.slug}`} />
+      </Suspense>
+    </>
+  )
+}
