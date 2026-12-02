@@ -13,7 +13,7 @@ test('home page lists every car and opens a showroom', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Sorrel/ })).toHaveAttribute('aria-pressed', 'true')
 
   await page.getByRole('link', { name: 'Open the Sorrel in 3D' }).click()
-  await expect(page).toHaveURL(/\/cars\/sorrel$/)
+  await expect(page).toHaveURL(/\/cars\/sorrel(#.*)?$/)
   await expect(page.getByRole('heading', { level: 1, name: /Sorrel/ })).toBeVisible()
   await page.getByRole('link', { name: 'All cars' }).click()
   await expect(page).toHaveURL(/\/$/)

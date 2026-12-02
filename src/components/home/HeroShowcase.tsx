@@ -7,6 +7,7 @@ import { CARS } from '@/data/cars'
 import { getPaint } from '@/data/paints'
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 import { useWebGL } from '@/hooks/useWebGL'
+import { countWord } from '@/lib/words'
 import { useStage } from '@/store/useStage'
 import { DomView } from '../three/DomView'
 import { cardHover, cardPoses } from '../three/markers'
@@ -61,7 +62,7 @@ export function HeroShowcase() {
             Explore every car in 3D
           </h1>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-fg-muted">
-            Three cars, one studio. Turn them around, change the paint, tour the details and take a seat inside, on your laptop or your phone.
+            {countWord(CARS.length, true)} cars, one studio. Turn them around, change the paint, tour the details and take a seat inside, on your laptop or your phone.
           </p>
         </div>
 
@@ -109,7 +110,7 @@ export function HeroShowcase() {
             </Link>
           </div>
 
-          <div role="group" aria-label="Choose a car" className="grid grid-cols-3 gap-2 md:w-[34rem]">
+          <div role="group" aria-label="Choose a car" className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:w-[46rem]">
             {CARS.map((c, i) => {
               const active = i === index
               return (

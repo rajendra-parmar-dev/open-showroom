@@ -36,8 +36,13 @@ describe('stepFeature', () => {
 })
 
 describe('car geometry', () => {
-  it.each(CARS.map((c) => [c.slug, c] as const))('%s is buildable and self-consistent', (_slug, car) => {
-    const s = buildCarSpec(car.design)
+  it.each(CARS.filter((c) => c.gltf).map((c) => [c.slug, c] as const))('%s (a real model) has a measured driver eye and a credit', (_slug, car) => {
+    expect(car.layout?.eye).toBeDefined()
+    expect(car.credit?.license).toBeTruthy()
+  })
+
+  it.each(CARS.filter((c) => !c.gltf).map((c) => [c.slug, c] as const))('%s is buildable and self-consistent', (_slug, car) => {
+    const s = buildCarSpec(car.design, car.layout)
     // The cabin opens between the firewall and the rear bulkhead, above the floor.
     expect(s.firewall).toBeLessThan(s.deckStep)
     expect(s.deckStep).toBeLessThan(s.bulkhead)

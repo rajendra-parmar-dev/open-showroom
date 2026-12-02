@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Open Showroom',
     short_name: 'Showroom',
-    description: 'Three original cars in one virtual studio.',
+    description: 'A virtual car studio in the browser.',
     start_url: '/',
     display: 'standalone',
     background_color: '#D9DCDF',

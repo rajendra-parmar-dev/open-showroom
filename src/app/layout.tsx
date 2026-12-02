@@ -16,12 +16,12 @@ const archivo = Archivo({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: 'Open Showroom', template: '%s · Open Showroom' },
-  description: 'Three original cars in one virtual studio: change the paint, tour the features and sit inside, right in the browser.',
+  description: 'A virtual car studio in the browser: change the paint, tour the features, move the car outdoors and sit inside.',
   applicationName: 'Open Showroom',
   openGraph: {
     siteName: 'Open Showroom',
     title: 'Open Showroom',
-    description: 'Three original cars in one virtual studio, built with Three.js.',
+    description: 'A virtual car studio in the browser, built with Three.js.',
     images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'A studio-lit hatchback in Tidewater Blue in front of a grey wall' }],
     type: 'website',
   },

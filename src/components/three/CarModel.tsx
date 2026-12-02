@@ -2,7 +2,7 @@
 
 import { useGLTF } from '@react-three/drei'
 import { type ThreeEvent, useFrame } from '@react-three/fiber'
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { Car, GltfModel } from '@/data/cars'
 import { getPaint } from '@/data/paints'
@@ -17,9 +17,43 @@ const PROCEDURAL_PARTS = { paint: ['paint'], glass: ['glass'], headlight: ['head
 const PICK_ENABLED =
   process.env.NODE_ENV === 'development' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('pick')
 
+/**
+ * Wraps each door's nodes in a pivot on its hinge line, keeping their world
+ * position (Object3D.attach), so the door can swing by rotating the pivot.
+ */
+function rigDoors(scene: THREE.Object3D, doors: GltfModel['doors']) {
+  const pivots: { pivot: THREE.Object3D; angle: number }[] = []
+  for (const door of doors ?? []) {
+    const parts: THREE.Object3D[] = []
+    scene.traverse((o) => {
+      if (door.match.test(o.name) && !(o.parent && door.match.test(o.parent.name))) parts.push(o)
+    })
+    if (parts.length === 0) continue
+    const pivot = new THREE.Group()
+    pivot.name = `door_pivot_${door.hinge.join('_')}`
+    pivot.position.set(door.hinge[0], 0, door.hinge[1])
+    scene.add(pivot)
+    scene.updateMatrixWorld(true)
+    for (const part of parts) pivot.attach(part)
+    pivots.push({ pivot, angle: door.angle })
+  }
+  return pivots
+}
+
 /** A loaded GLB, turned to face -Z, scaled to the design length, centred and resting on y = 0. */
-function GltfCar({ model, length }: { model: GltfModel; length: number }) {
-  const { scene } = useGLTF(model.url, model.dracoPath)
+function GltfCar({ model, length, onDoors }: { model: GltfModel; length: number; onDoors: (pivots: ReturnType<typeof rigDoors>) => void }) {
+  const { scene: original } = useGLTF(model.url, model.dracoPath)
+  // Each view needs its own node tree (an object can live in one scene only); geometry and textures stay shared.
+  const scene = useMemo(() => original.clone(true), [original])
+  // Rig the doors before measuring (the pivots don't change the bounds while closed).
+  const doors = useMemo(() => {
+    const existing = scene.userData.doorPivots as ReturnType<typeof rigDoors> | undefined
+    if (existing) return existing
+    const pivots = rigDoors(scene, model.doors)
+    scene.userData.doorPivots = pivots
+    return pivots
+  }, [scene, model.doors])
+  useLayoutEffect(() => onDoors(doors), [doors, onDoors])
   const transform = useMemo(() => {
     scene.rotation.y = model.rotationY
     scene.updateMatrixWorld(true)
@@ -69,7 +103,10 @@ export const CarModel = forwardRef<THREE.Group, Props>(function CarModel({ car, 
     })
   }, [car.defaultPaintId, mode])
   const headlights = useRef<THREE.MeshStandardMaterial[]>([])
+  const doorPivots = useRef<{ pivot: THREE.Object3D; angle: number }[]>([])
+  const doorOpen = useRef(0)
   const targetColor = useMemo(() => new THREE.Color(), [])
+  const hiddenMaterials = car.gltf?.hiddenMaterials
 
   // Walk the scene graph once: swap the body paint, give this instance its own
   // headlight material, keep glass from hiding glass, calm the interior, hide badges.
@@ -85,11 +122,21 @@ export const CarModel = forwardRef<THREE.Group, Props>(function CarModel({ car, 
         mesh.visible = false
         return
       }
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+      if (hiddenMaterials && materials.some((m) => hiddenMaterials.includes(m.name))) {
+        mesh.visible = false
+        return
+      }
       const swap = (mat: THREE.Material) => {
         if (PICK_ENABLED) report.push({ mesh: mesh.name, material: mat.name, type: mat.type })
         if (is(mat, 'paint') || mat === paintMaterial) {
           const original = mat as THREE.MeshStandardMaterial
-          if (original.normalMap && !paintMaterial.normalMap) paintMaterial.normalMap = original.normalMap
+          if (original.normalMap && !paintMaterial.normalMap) {
+            // Keep the flake normal map, but subtle: at full strength it reads as grain.
+            paintMaterial.normalMap = original.normalMap
+            paintMaterial.normalScale.set(0.18, 0.18)
+            paintMaterial.clearcoatNormalScale.set(0, 0)
+          }
           return paintMaterial
         }
         if (is(mat, 'headlight')) {
@@ -103,7 +150,18 @@ export const CarModel = forwardRef<THREE.Group, Props>(function CarModel({ car, 
           }
           return m
         }
-        if (is(mat, 'glass')) mat.depthWrite = false
+        if (is(mat, 'glass')) {
+          // Real transmission renders the scene twice; tinted transparency looks close and costs nothing.
+          const g = mat as THREE.MeshPhysicalMaterial
+          if (g.transmission > 0) {
+            g.transmission = 0
+            g.transparent = true
+            g.opacity = 0.32
+            g.color.set('#0E1418')
+            g.roughness = Math.min(g.roughness, 0.05)
+          }
+          g.depthWrite = false
+        }
         if (is(mat, 'interior')) (mat as THREE.MeshStandardMaterial).envMapIntensity = 0.4
         return mat
       }
@@ -116,11 +174,23 @@ export const CarModel = forwardRef<THREE.Group, Props>(function CarModel({ car, 
       console.info('[car] size (m):', box.getSize(new THREE.Vector3()).toArray(), 'min y:', box.min.y)
     }
     return () => found.forEach((m) => m.dispose())
-  }, [paintMaterial, car, parts, mode, lightsOn])
+  }, [paintMaterial, car, parts, mode, lightsOn, hiddenMaterials])
 
   useEffect(() => () => paintMaterial.dispose(), [paintMaterial])
 
   useFrame((_, delta) => {
+    // Doors: ease toward open or closed (about 0.8 s), instant with reduced motion.
+    if (doorPivots.current.length) {
+      const target = mode === 'showroom' && useShowroom.getState().doorsOpen ? 1 : 0
+      if (doorOpen.current !== target) {
+        const k = reducedMotion ? 1 : 1 - Math.exp(-5 * delta)
+        doorOpen.current += (target - doorOpen.current) * k
+        if (Math.abs(target - doorOpen.current) < 0.001) doorOpen.current = target
+        const t = doorOpen.current
+        const eased = t * t * (3 - 2 * t)
+        for (const d of doorPivots.current) d.pivot.rotation.y = d.angle * eased
+      }
+    }
     if (mode === 'static') return
     const { paintId, headlightsOn } = useShowroom.getState()
     const paint = getPaint(paintId)
@@ -145,6 +215,10 @@ export const CarModel = forwardRef<THREE.Group, Props>(function CarModel({ car, 
     }
   })
 
+  const setDoors = useCallback((pivots: { pivot: THREE.Object3D; angle: number }[]) => {
+    doorPivots.current = pivots
+  }, [])
+
   const onPick =
     PICK_ENABLED && mode === 'showroom'
       ? (e: ThreeEvent<PointerEvent>) => {
@@ -156,7 +230,7 @@ export const CarModel = forwardRef<THREE.Group, Props>(function CarModel({ car, 
 
   return (
     <group ref={group} onPointerDown={onPick}>
-      {car.gltf ? <GltfCar model={car.gltf} length={car.design.length} /> : <ProceduralCar spec={spec} />}
+      {car.gltf ? <GltfCar model={car.gltf} length={car.design.length} onDoors={setDoors} /> : <ProceduralCar spec={spec} />}
     </group>
   )
 })

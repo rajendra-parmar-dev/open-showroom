@@ -2,26 +2,24 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useMemo } from 'react'
-import type { Car } from '@/data/cars'
+import { CARS, getCar } from '@/data/cars'
 import { getPaint } from '@/data/paints'
-import { buildCarSpec } from '@/lib/carSpec'
+import { carSpec } from '@/lib/specs'
 import { useLiveCarView } from '../catalog/useLiveCarView'
 import { Reveal } from './Reveal'
 
-const metres = (n: number) => `${n.toFixed(2)} m`
-
 /** One car in the line-up: a large live view beside its story, specs and paints. Rows alternate sides. */
-export function LineupRow({ car, index }: { car: Car; index: number }) {
+/** Takes a slug, not the car: car data can hold RegExps, which can't cross from server to client components. */
+export function LineupRow({ slug, index }: { slug: string; index: number }) {
+  const car = getCar(slug)!
   const { view, onClick, hover, showPoster } = useLiveCarView(car, car.slug)
-  const spec = useMemo(() => buildCarSpec(car.design), [car])
   const paints = car.paintIds.map(getPaint)
   const flip = index % 2 === 1
-  // Measured from the model itself.
+  // Measured from the model itself (or, for a real model, from its file).
   const specs = [
-    { label: 'Length', value: metres(spec.dims.length) },
-    { label: 'Width', value: metres(spec.dims.width) },
-    { label: 'Height', value: metres(spec.dims.height) },
+    { label: 'Length', value: carSpec(car, 'Length') },
+    { label: 'Width', value: carSpec(car, 'Width') || carSpec(car, 'Width (body)') },
+    { label: 'Height', value: carSpec(car, 'Height') },
     { label: 'Features', value: String(car.features.length) },
   ]
 
@@ -44,7 +42,7 @@ export function LineupRow({ car, index }: { car: Car; index: number }) {
           />
           {view}
           <span className="absolute top-4 left-4 rounded-button bg-surface px-2.5 py-1 text-sm text-fg-muted tabular-nums">
-            {String(index + 1).padStart(2, '0')} / 03
+            {String(index + 1).padStart(2, '0')} / {String(CARS.length).padStart(2, '0')}
           </span>
         </Link>
       </Reveal>

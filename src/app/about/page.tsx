@@ -14,7 +14,7 @@ const SECTIONS = [
     title: 'What it is',
     body: [
       'Open Showroom is a virtual car studio that runs in the browser, with nothing to install. Each car can be turned around, repainted, toured feature by feature and viewed from the driver’s seat.',
-      'The three cars are original designs made for this project. They are not vehicles on sale.',
+      'The cars are original designs made for this project and licensed 3D models, credited where they appear. They are not vehicles on sale.',
     ],
   },
   {

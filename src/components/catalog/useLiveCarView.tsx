@@ -12,7 +12,7 @@ const CardScene = lazy(() => import('../three/CardScene'))
 
 /** A live, turning 3D view of a car that hands its rectangle and camera to the showroom when clicked. */
 export function useLiveCarView(car: Car, viewId: string, scene: { night?: boolean; zoom?: number } = {}) {
-  const spec = useMemo(() => buildCarSpec(car.design), [car])
+  const spec = useMemo(() => buildCarSpec(car.design, car.layout), [car])
   const webgl = useWebGL()
   const live = useStage((s) => !!s.ready[`card-${viewId}`])
   const sceneError = useStage((s) => s.sceneError)

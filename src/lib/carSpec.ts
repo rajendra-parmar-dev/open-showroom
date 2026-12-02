@@ -1,4 +1,4 @@
-import type { CarDesign, FeatureAnchor } from '@/data/cars'
+import type { CarDesign, FeatureAnchor, ModelLayout } from '@/data/cars'
 
 export type Vec3 = [number, number, number]
 export type V2 = [number, number]
@@ -36,7 +36,7 @@ function strut(from: V2, to: V2): Strut {
   }
 }
 
-export function buildCarSpec(d: CarDesign) {
+export function buildCarSpec(d: CarDesign, layout?: ModelLayout) {
   const half = d.length / 2
   const halfD = half - BEVEL
   const axleY = d.wheelRadius
@@ -66,9 +66,9 @@ export function buildCarSpec(d: CarDesign) {
   }
   const beltAt = (z: number) => lerp(beltFront, beltRear, (z - (firewall + 0.1)) / (bulkhead - 0.1 - (firewall + 0.1)))
 
-  // Driver: right-hand drive, eye about 0.67 m above the cushion line.
+  // Driver: right-hand drive, eye about 0.67 m above the cushion line (a real model can say otherwise).
   const driverX = d.width * 0.211
-  const eye: Vec3 = [driverX, floorTop + 0.67, d.roofFront[0] + 0.47]
+  const eye: Vec3 = layout?.eye ?? [driverX, floorTop + 0.67, d.roofFront[0] + 0.47]
   const eyeZ = eye[2]
 
   // Front seats lower their headrests under a sloping roof.
@@ -129,6 +129,13 @@ export function buildCarSpec(d: CarDesign) {
     display: { marker: null, shot: { kind: 'inside', look: [-0.25, -0.42, -1] } },
     // From between the front seats, so the driver's own seat back isn't in the way.
     rearSeats: { marker: null, shot: { kind: 'inside', look: [0, -0.28, 1], from: [0, eye[1] + 0.04, eyeZ + 0.12] } },
+  }
+
+  // A real model's measured positions replace the procedural ones; close-ups aim at them.
+  for (const [anchor, marker] of Object.entries(layout?.markers ?? {}) as [FeatureAnchor, Vec3][]) {
+    const a = anchors[anchor]
+    a.marker = marker
+    if (a.shot.kind === 'orbit') a.shot = { ...a.shot, target: [marker[0] * 0.9, marker[1], marker[2]] }
   }
 
   return {

@@ -16,7 +16,7 @@ export function useFeatureNav(car: Car, spec: CarSpec) {
   const select = useCallback(
     (id: string) => {
       const f = car.features.find((x) => x.id === id)
-      if (f) selectFeature(f.id, featureView(spec, f), f.lightsOn)
+      if (f) selectFeature(f.id, featureView(spec, f), { lightsOn: f.lightsOn, doorsOpen: f.doorsOpen })
     },
     [car, spec, selectFeature],
   )

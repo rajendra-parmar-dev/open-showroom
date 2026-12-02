@@ -25,7 +25,7 @@ const ENTER_S = 0.9
  * with a quick quarter turn.
  */
 export default function HeroScene({ car, thumb }: { car: Car; thumb: HTMLElement }) {
-  const spec = useMemo(() => buildCarSpec(car.design), [car])
+  const spec = useMemo(() => buildCarSpec(car.design, car.layout), [car])
   const turntable = useRef<THREE.Group>(null)
   const carRef = useRef<THREE.Group>(null)
   const camera = useRef<THREE.PerspectiveCamera>(null)

@@ -25,7 +25,7 @@ describe('showroom store', () => {
   it('selecting a feature moves to its view and can switch the lights on', () => {
     useShowroom.getState().selectFeature('cabin', 'inside')
     expect(useShowroom.getState()).toMatchObject({ activeHotspot: 'cabin', view: 'inside', headlightsOn: false })
-    useShowroom.getState().selectFeature('headlamps', 'outside', true)
+    useShowroom.getState().selectFeature('headlamps', 'outside', { lightsOn: true })
     expect(useShowroom.getState()).toMatchObject({ activeHotspot: 'headlamps', view: 'outside', headlightsOn: true })
   })
 

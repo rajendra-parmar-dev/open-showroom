@@ -1,3 +1,4 @@
+import type { OfficialSpecs } from './officialSpecs'
 import { DEFAULT_PAINT_ID, PAINTS } from './paints'
 
 type V2 = [number, number]
@@ -57,6 +58,20 @@ export type Feature = {
   body: string
   /** Switch the headlights on when this feature is shown. */
   lightsOn?: boolean
+  /** Open the doors when this feature is shown. */
+  doorsOpen?: boolean
+}
+
+type V3 = [number, number, number]
+
+/** A door that swings on a vertical hinge. Coordinates are in the GLB's own space. */
+export type DoorRig = {
+  /** Node names that move with the door. */
+  match: RegExp
+  /** Hinge position [x, z]. */
+  hinge: [number, number]
+  /** Fully open angle in radians (sign sets the swing direction). */
+  angle: number
 }
 
 export type GltfModel = {
@@ -65,13 +80,31 @@ export type GltfModel = {
   rotationY: number
   materials: Partial<Record<'paint' | 'glass' | 'headlight' | 'interior', string[]>>
   hiddenMeshPattern: RegExp
+  /** Meshes using these materials are hidden (number plates, logos not covered by the licence). */
+  hiddenMaterials?: string[]
+  doors?: DoorRig[]
+}
+
+/** Where things are on a real model, in the car's final space (nose at -Z, ground at 0). */
+export type ModelLayout = {
+  eye?: V3
+  markers?: Partial<Record<FeatureAnchor, V3>>
 }
 
 export type Credit = { label: string; title: string; author: string; href: string; license: string; licenseHref: string }
 
+export type BodyType = 'hatchback' | 'suv' | 'coupe'
+
+export const BODY_TYPES: { id: BodyType; label: string }[] = [
+  { id: 'hatchback', label: 'Hatchback' },
+  { id: 'suv', label: 'SUV' },
+  { id: 'coupe', label: 'Coupe' },
+]
+
 export type Car = {
   slug: string
   name: string
+  bodyType: BodyType
   bodyStyle: string
   tagline: string
   description: string
@@ -81,6 +114,12 @@ export type Car = {
   features: Feature[]
   /** Optional licensed model; without it the procedural design is drawn. */
   gltf?: GltfModel
+  /** Overrides for a real model, where the procedural layout doesn't match it. */
+  layout?: ModelLayout
+  /** Manufacturer-published specifications (real cars); otherwise the model's measured dimensions are shown. */
+  officialSpecs?: OfficialSpecs
+  /** For a real model: dimensions measured from the file (scripts/inspect-model.mjs), shown instead of the procedural ones. */
+  measuredSpecs?: { label: string; value: string }[]
   credit?: Credit
 }
 
@@ -96,8 +135,93 @@ const paintFeature: Feature = {
 
 export const CARS: Car[] = [
   {
+    slug: 'concept',
+    name: 'Concept GT',
+    bodyType: 'coupe',
+    bodyStyle: 'Grand tourer concept',
+    tagline: 'A wide, low grand tourer with a central driving seat.',
+    description: 'A detailed concept car with a full interior, opening doors and real clear-coat paint. The driver sits in the middle, between two passenger seats.',
+    defaultPaintId: 'graphite-grey',
+    paintIds: ALL_PAINTS,
+    // Approximates the model so cameras and the fit work; real positions are in `layout`.
+    design: {
+      length: 4.36,
+      width: 2.34,
+      frontAxleZ: -1.254,
+      rearAxleZ: 1.553,
+      wheelRadius: 0.384,
+      tyreWidth: 0.27,
+      track: 1.136,
+      rideHeight: 0.11,
+      noseTop: 0.55,
+      hood: [-1.25, 0.86],
+      roofFront: [-0.35, 1.14],
+      roofRear: [0.7, 1.12],
+      tailGlass: [1.6, 0.96],
+      tailTop: [2.05, 0.95],
+      greenhouseWidth: 1.86,
+    },
+    layout: {
+      eye: [0, 0.98, -0.14],
+      markers: {
+        door: [1.23, 0.58, 0.05],
+        headlamp: [0.6, 0.66, -2.1],
+        wheel: [1.33, 0.384, -1.254],
+        cabin: [1.0, 1.0, 0.1],
+      },
+    },
+    gltf: {
+      url: '/models/concept-v1.glb',
+      dracoPath: '/draco/',
+      // The model's nose points at +Z.
+      rotationY: Math.PI,
+      materials: {
+        paint: ['Paint 1 Carmine'],
+        glass: ['Glass'],
+        headlight: ['Headlight'],
+        interior: ['Interior 1', 'Interior 2', 'Interior 3 Carmine', 'Dashboard', 'Floormat', 'Panel Sides'],
+      },
+      hiddenMeshPattern: /emblem|logo/i,
+      hiddenMaterials: ['License'],
+      doors: [
+        // Right door (negative x in the model), hinged at its front edge.
+        { match: /^(BodyDoorR|InteriorDoorR)/, hinge: [-1.0, 0.99], angle: 1.15 },
+        { match: /^(BodyDoorL|InteriorDoorL)/, hinge: [1.0, 0.99], angle: -1.15 },
+      ],
+    },
+    // Measured from public/models/concept-v1.glb with scripts/inspect-model.mjs and inspect-nodes.mjs.
+    measuredSpecs: [
+      { label: 'Body style', value: 'Grand tourer concept' },
+      { label: 'Length', value: '4.36 m' },
+      { label: 'Width (body)', value: '2.34 m' },
+      { label: 'Width (over tyres)', value: '2.54 m' },
+      { label: 'Height', value: '1.15 m' },
+      { label: 'Wheelbase', value: '2.81 m' },
+      { label: 'Tyre diameter', value: '0.77 m' },
+      { label: 'Seats', value: '3, driver in the centre' },
+      { label: 'Paints', value: '5' },
+      { label: 'Features to tour', value: '5' },
+    ],
+    credit: {
+      label: 'Car model',
+      title: 'Car Concept',
+      author: 'Eric Chadwick, © 2024 Darmstadt Graphics Group',
+      href: 'https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept',
+      license: 'CC BY 4.0',
+      licenseHref: 'https://creativecommons.org/licenses/by/4.0/',
+    },
+    features: [
+      { id: 'paint', anchor: 'door', title: 'Clear-coat paint', summary: 'Five finishes under a glossy clear layer.', body: 'The body paint sits under a glossy clear coat. Rotate the car and watch the studio highlights run along its long flanks.' },
+      { id: 'doors', anchor: 'door', title: 'Opening doors', summary: 'Both doors swing open on their hinges.', body: 'Both doors open on real hinges. Use the Doors switch to open them and look into the cabin from outside.', doorsOpen: true },
+      { id: 'headlamps', anchor: 'headlamp', title: 'Light bars', summary: 'Thin lamps across a wide nose.', body: 'The lamps run across the nose in one thin line and switch on as you arrive here.', lightsOn: true },
+      { id: 'wheels', anchor: 'wheel', title: 'Wheels and brakes', summary: 'Large rims over drilled brake discs.', body: 'Large rims show the brake discs and calipers behind them, pushed out to the corners of a very wide body.' },
+      { id: 'cabin', anchor: 'cabin', title: 'Central seat', summary: 'The driver sits in the middle.', body: 'The driver sits in the centre, with a passenger seat on each side. Drag to look all the way around the cabin.' },
+    ],
+  },
+  {
     slug: 'lumo',
     name: 'Lumo',
+    bodyType: 'hatchback',
     bodyStyle: 'City hatchback',
     tagline: 'Small outside, roomy inside, made for narrow streets.',
     description: 'A compact electric hatchback with a floating roof, flush light bars and a cabin built around one wide display.',
@@ -133,6 +257,7 @@ export const CARS: Car[] = [
   {
     slug: 'sorrel',
     name: 'Sorrel',
+    bodyType: 'suv',
     bodyStyle: 'Compact SUV',
     tagline: 'Higher seating, roof rails and room for weekends away.',
     description: 'A taller, longer body on bigger wheels, with protective trim around the arches and rails for carrying gear on the roof.',
@@ -169,6 +294,7 @@ export const CARS: Car[] = [
   {
     slug: 'vesper',
     name: 'Vesper',
+    bodyType: 'coupe',
     bodyStyle: 'Fastback coupe',
     tagline: 'Long hood, low roof, one line from screen to tail.',
     description: 'A low two-seater with a long hood and a fastback roof that runs in a single line down to a short ducktail.',

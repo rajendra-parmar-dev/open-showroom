@@ -237,14 +237,17 @@ body {
 .dock > .dock-features {
   order: 2;
 }
-.dock > .dock-view {
+.dock > .dock-scene {
   order: 3;
 }
-.dock > .dock-lights {
+.dock > .dock-view {
   order: 4;
 }
-.dock > .dock-hint {
+.dock > .dock-lights {
   order: 5;
+}
+.dock > .dock-hint {
+  order: 6;
 }
 
 @media (max-height: 499.98px) and (orientation: landscape) {
@@ -270,9 +273,10 @@ body {
     padding: var(--margin);
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-rows: auto 1fr auto auto;
+    grid-template-rows: auto auto 1fr auto auto;
     grid-template-areas:
       ". . view"
+      ". . scene"
       ". . ."
       "paint lights hint"
       "features features features";
@@ -312,6 +316,11 @@ body {
   .dock > .dock-features {
     grid-area: features;
   }
+  .dock > .dock-scene {
+    grid-area: scene;
+    align-self: start;
+    justify-self: end;
+  }
 }
 
 /* Feature cards scroll sideways; the bar stays thin and quiet. */
@@ -335,12 +344,12 @@ body {
   }
 }
 
-/* Inside view: the dark cabin fills the screen, so controls sit on solid cards. */
+/* Inside view or a photo backdrop: controls sit on solid cards so they stay readable. */
 @media (min-width: 768px) and (min-height: 500px) {
-  [data-view="inside"] .dock > .dock-paint,
-  [data-view="inside"] .dock > .dock-lights,
-  [data-view="inside"] .dock > .dock-hint,
-  [data-view="inside"] .dock > .dock-features {
+  [data-backdrop="busy"] .dock > .dock-paint,
+  [data-backdrop="busy"] .dock > .dock-lights,
+  [data-backdrop="busy"] .dock > .dock-hint,
+  [data-backdrop="busy"] .dock > .dock-features {
     padding: 0.75rem 1rem;
     background: var(--surface);
     border: 1px solid var(--hairline);
@@ -348,7 +357,7 @@ body {
   }
 }
 
-[data-view="inside"] .site-title {
+[data-backdrop="busy"] .site-title {
   background: var(--surface);
   border-bottom-right-radius: var(--radius-panel);
 }
@@ -371,6 +380,28 @@ body {
   width: var(--panel-w);
   max-height: calc(100dvh - 2 * var(--margin) - 16rem);
   overflow-y: auto;
+}
+
+/* ---------- Specifications sheet ---------- */
+
+/* Phones: a sheet from the bottom. Larger screens: a panel from the right. */
+.specs-sheet {
+  inset: auto 0 0 0;
+  max-height: 85dvh;
+  border-top-width: 1px;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  .specs-sheet {
+    inset: 0 0 0 auto;
+    width: min(30rem, 100vw);
+    max-height: none;
+    border-top-width: 0;
+    border-left-width: 1px;
+    border-radius: 0;
+  }
 }
 
 /* ---------- Catalog ---------- */

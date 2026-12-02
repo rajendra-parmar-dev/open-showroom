@@ -58,7 +58,7 @@ export function SiteFooter() {
       <div className="border-t border-fg/12">
         <div className="flex flex-col gap-2 px-[var(--margin)] py-6 text-sm text-fg-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Open Showroom</p>
-          <p>A concept project. The cars are original designs, not vehicles on sale.</p>
+          <p>A concept project. The cars shown are not vehicles on sale.</p>
         </div>
         <Credits credits={CARS.map((c) => c.credit)} className="px-[var(--margin)] pb-6" />
       </div>

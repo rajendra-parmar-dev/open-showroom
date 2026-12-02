@@ -14,6 +14,7 @@ import { Announcer } from '../ui/Announcer'
 import { Credits } from '../ui/Credits'
 import { FeaturePanel, FeatureSheetCard } from '../ui/FeaturePanel'
 import { FeatureStrip } from '../ui/FeatureStrip'
+import { DoorToggle } from '../ui/DoorToggle'
 import { HeadlightToggle } from '../ui/HeadlightToggle'
 import { HotspotMarkers } from '../ui/HotspotMarkers'
 import { ChevronLeft } from '../ui/icons'
@@ -21,6 +22,9 @@ import { LoaderView } from '../ui/Loader'
 import { NoWebGL } from '../ui/NoWebGL'
 import { PaintPicker } from '../ui/PaintPicker'
 import { PaintSync } from '../ui/PaintSync'
+import { ScenePicker } from '../ui/ScenePicker'
+import { applyBuildFromHash, ShareActions, useBuildHash } from '../ui/ShareActions'
+import { SpecsButton } from '../ui/SpecsPanel'
 import { ViewToggle } from '../ui/ViewToggle'
 import { WallWord } from '../ui/WallWord'
 
@@ -36,12 +40,15 @@ function Hint() {
 
 export default function ShowroomClient({ slug }: { slug: string }) {
   const car = getCar(slug)!
-  const spec = useMemo(() => buildCarSpec(car.design), [car])
+  const spec = useMemo(() => buildCarSpec(car.design, car.layout), [car])
   const webgl = useWebGL()
   const reducedMotion = usePrefersReducedMotion()
   const wide = useMediaQuery('(min-width: 768px) and (min-height: 500px)')
   const loaded = useShowroom((s) => s.carId === slug)
   const view = useShowroom((s) => s.view)
+  const sceneId = useShowroom((s) => s.sceneId)
+  // A photo backdrop or the dark cabin behind the controls: put them on solid cards.
+  const busyBackdrop = view === 'inside' || sceneId !== 'studio'
   const cardInSheet = useShowroom((s) => !wide && s.activeHotspot !== null)
   const ready = useStage((s) => !!s.ready.showroom)
   const sceneError = useStage((s) => s.sceneError)
@@ -57,8 +64,11 @@ export default function ShowroomClient({ slug }: { slug: string }) {
   // Reset the store for this car before anything is painted.
   useLayoutEffect(() => {
     useShowroom.getState().loadCar(slug, car.defaultPaintId)
+    // A shared link (#paint=…&scene=…) reopens that build.
+    applyBuildFromHash()
     useStage.getState().setHandoff(null)
   }, [slug, car.defaultPaintId])
+  useBuildHash()
 
   // The card-to-showroom move: the stage starts at the card's rectangle and
   // grows to fill the screen. The 3D view tracks the stage every frame, so the
@@ -114,7 +124,7 @@ export default function ShowroomClient({ slug }: { slug: string }) {
 
   return (
     // select-none: dragging the car must never highlight the text around it.
-    <main className="relative h-dvh w-full overflow-hidden select-none" data-view={view}>
+    <main className="relative h-dvh w-full overflow-hidden select-none" data-view={view} data-backdrop={busyBackdrop ? 'busy' : 'studio'}>
       <PaintSync />
 
       {/* Layer 1: the studio wall with the paint name. */}
@@ -156,23 +166,29 @@ export default function ShowroomClient({ slug }: { slug: string }) {
       <motion.header className="site-title z-30 flex items-center gap-3 md:gap-4" {...uiFade}>
         <Link href="/" className="button-quiet pointer-events-auto -ml-2 flex min-h-11 items-center gap-1 rounded-button px-2 text-sm font-medium md:min-h-9">
           <ChevronLeft />
-          All cars
+          <span className="sr-only sm:not-sr-only">All cars</span>
         </Link>
         <h1 className="flex items-baseline gap-2">
           <span className="font-display text-xl leading-none lg:text-[1.75rem]">{car.name}</span>
           <span className="hidden text-sm text-fg-muted sm:inline">{car.bodyStyle}</span>
         </h1>
+        {loaded && <SpecsButton car={car} />}
       </motion.header>
 
       {loaded && (
         <motion.div className="dock z-30" {...uiFade}>
           {cardInSheet && <FeatureSheetCard car={car} spec={spec} />}
           <ViewToggle className="dock-view" />
+          <ScenePicker className="dock-scene" />
           <PaintPicker className="dock-paint" />
-          <HeadlightToggle className="dock-lights" />
+          <div className="dock-lights flex flex-wrap items-center gap-x-4">
+            <HeadlightToggle />
+            {car.gltf?.doors && <DoorToggle />}
+          </div>
           <FeatureStrip car={car} spec={spec} className="dock-features" />
           <footer className="dock-hint space-y-3">
             <Hint />
+            <ShareActions car={car} className="md:justify-end" />
             {/* Only a licensed model needs crediting here (CC BY). */}
             <Credits credits={[car.credit]} />
           </footer>

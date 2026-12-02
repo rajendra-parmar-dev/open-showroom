@@ -10,7 +10,7 @@ import { PAINTS } from '@/data/paints'
 
 export const metadata: Metadata = {
   title: 'Open Showroom',
-  description: 'Three original cars in one virtual studio. Pick one, change its paint, tour its features and sit inside the cabin, right in the browser.',
+  description: 'A virtual car studio in the browser. Pick a car, change its paint, tour its features, move it outdoors and sit inside the cabin.',
   alternates: { canonical: '/' },
 }
 
@@ -23,7 +23,7 @@ const FACTS = [
 ]
 
 const STEPS = [
-  { title: 'Choose a car', body: 'A city hatchback, a compact SUV or a fastback coupe. Each one turns in the studio as you browse, and opens straight out of its card.' },
+  { title: 'Choose a car', body: 'From a city hatchback to a grand tourer. Each one turns in the studio as you browse, and opens straight out of its card.' },
   { title: 'Make it yours', body: 'Try five paints under a glossy clear coat and switch the headlights on. The name on the studio wall changes colour with you.' },
   { title: 'Take the tour', body: 'Pick a feature and the camera flies to it. Step inside and drag to look all the way around the cabin, even behind you.' },
 ]
@@ -52,11 +52,11 @@ export default function Home() {
             <h2 id="cars-heading" className="font-display text-4xl leading-none md:text-6xl">
               The line-up
             </h2>
-            <p className="max-w-md text-lg leading-relaxed text-fg-muted">Three original designs, each with its own shape, interior and feature tour.</p>
+            <p className="max-w-md text-lg leading-relaxed text-fg-muted">Each car has its own shape, interior and feature tour.</p>
           </Reveal>
           <div className="mt-16 flex flex-col gap-24 md:gap-32">
             {CARS.map((car, i) => (
-              <LineupRow key={car.slug} car={car} index={i} />
+              <LineupRow key={car.slug} slug={car.slug} index={i} />
             ))}
           </div>
         </section>
