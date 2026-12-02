@@ -34,6 +34,10 @@ Tailwind CSS 4 and Motion**.
 
 ## Features
 
+**Site**
+- Home page with a large live car in the hero, the line-up, and a "How it works" section
+- Sticky header with navigation (a menu on phones), an About page and a full footer
+
 **Catalog**
 - Three original cars: **Lumo** (city hatchback), **Sorrel** (compact SUV) and **Vesper** (fastback coupe)
 - Every card is a live, slowly turning 3D view; a still poster shows until the 3D is ready
@@ -134,13 +138,15 @@ To try it on a phone on the same Wi-Fi, run `npx next dev -H 0.0.0.0` and open y
 src/
 ├─ app/
 │  ├─ layout.tsx            fonts, metadata, shared 3D canvas, HDR preload
-│  ├─ page.tsx              catalog
+│  ├─ page.tsx              home: hero, line-up, how it works
+│  ├─ about/page.tsx        about the project
 │  ├─ cars/[slug]/page.tsx  showroom route (prerendered per car)
 │  ├─ not-found.tsx, error.tsx, sitemap.ts, robots.ts, manifest.ts
 │  └─ globals.css           theme tokens (Studio and Night), layout, components
 ├─ proxy.ts                 returns a real 404 for unknown car slugs
 ├─ components/
-│  ├─ catalog/              CatalogGrid, CarCard
+│  ├─ site/                 SiteHeader, SiteFooter, Logo
+│  ├─ catalog/              CatalogGrid, CarCard, HeroCar
 │  ├─ showroom/             ShowroomClient (page shell, card-to-showroom animation)
 │  ├─ three/                StageCanvas, scenes, ProceduralCar, CarModel, CameraRig,
 │  │                        HotspotTracker, StudioLights, Ground, DevStats

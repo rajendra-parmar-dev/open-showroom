@@ -23,7 +23,7 @@ function Framing({ spec, car, thumb, camera }: { spec: CarSpec; car: React.RefOb
   useLayoutEffect(() => {
     const cam = camera.current
     if (!cam || !car.current || thumb.clientHeight === 0) return
-    const distance = fitDistance(car.current, thumb.clientWidth / thumb.clientHeight, VIEW_FOV.outside) * 1.04
+    const distance = fitDistance(car.current, thumb.clientWidth / thumb.clientHeight, VIEW_FOV.outside) * 0.9
     cam.position.set(...along(spec.outsideTarget, VIEW_DIRECTIONS.outside, distance))
     cam.lookAt(...spec.outsideTarget)
   }, [spec, car, thumb, camera])
@@ -31,7 +31,7 @@ function Framing({ spec, car, thumb, camera }: { spec: CarSpec; car: React.RefOb
 }
 
 /** A slowly turning car for a catalog card. */
-export default function CardScene({ car, spec, thumb }: { car: Car; spec: CarSpec; thumb: HTMLElement }) {
+export default function CardScene({ car, spec, thumb, viewId = car.slug }: { car: Car; spec: CarSpec; thumb: HTMLElement; viewId?: string }) {
   const turntable = useRef<THREE.Group>(null)
   const carRef = useRef<THREE.Group>(null)
   const camera = useRef<THREE.PerspectiveCamera>(null)
@@ -39,22 +39,22 @@ export default function CardScene({ car, spec, thumb }: { car: Car; spec: CarSpe
 
   useFrame((_, delta) => {
     if (reducedMotion || !turntable.current) return
-    turntable.current.rotation.y += delta * (cardHover.get(car.slug) ? SPIN_HOVER : SPIN)
+    turntable.current.rotation.y += delta * (cardHover.get(viewId) ? SPIN_HOVER : SPIN)
   })
 
   // When the card is clicked, the showroom starts from this exact camera pose,
   // expressed relative to an unrotated car.
   useEffect(() => {
-    cardPoses.set(car.slug, () => {
+    cardPoses.set(viewId, () => {
       const cam = camera.current
       const angle = turntable.current?.rotation.y ?? 0
       const position = cam ? (cam.position.toArray() as Vec3) : along(spec.outsideTarget, VIEW_DIRECTIONS.outside, 7)
       return { position: rotateY(position, -angle), target: spec.outsideTarget }
     })
     return () => {
-      cardPoses.delete(car.slug)
+      cardPoses.delete(viewId)
     }
-  }, [car.slug, spec])
+  }, [viewId, spec])
 
   return (
     <>
@@ -66,7 +66,7 @@ export default function CardScene({ car, spec, thumb }: { car: Car; spec: CarSpe
         </group>
         <Ground length={car.design.length} />
         <Framing spec={spec} car={carRef} thumb={thumb} camera={camera} />
-        <ReadySignal id={`card-${car.slug}`} />
+        <ReadySignal id={`card-${viewId}`} />
       </Suspense>
     </>
   )

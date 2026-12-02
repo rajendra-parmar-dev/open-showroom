@@ -13,36 +13,54 @@ import { cardHover, cardPoses } from '../three/markers'
 
 const CardScene = lazy(() => import('../three/CardScene'))
 
+/** A live, turning 3D view of a car that hands its rectangle and camera to the showroom when clicked. */
+export function useLiveCarView(car: Car, viewId: string) {
+  const spec = useMemo(() => buildCarSpec(car.design), [car])
+  const webgl = useWebGL()
+  const live = useStage((s) => !!s.ready[`card-${viewId}`])
+  const sceneError = useStage((s) => s.sceneError)
+  const [thumb, setThumb] = useState<HTMLElement | null>(null)
+
+  const onClick = (e: React.MouseEvent) => {
+    // Let modified clicks (new tab, new window) behave normally.
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+    const pose = cardPoses.get(viewId)?.()
+    if (!thumb || !pose || !live) return
+    const r = thumb.getBoundingClientRect()
+    useStage.getState().setHandoff({ slug: car.slug, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, ...pose })
+  }
+  const hover = {
+    onPointerEnter: () => cardHover.set(viewId, true),
+    onPointerLeave: () => cardHover.set(viewId, false),
+    onFocus: () => cardHover.set(viewId, true),
+    onBlur: () => cardHover.set(viewId, false),
+  }
+  const view = (
+    <DomView ref={setThumb} className="absolute inset-0">
+      {webgl && thumb && !sceneError && (
+        <Suspense fallback={null}>
+          <CardScene car={car} spec={spec} thumb={thumb} viewId={viewId} />
+        </Suspense>
+      )}
+    </DomView>
+  )
+  return { view, onClick, hover, showPoster: !live || !!sceneError }
+}
+
 /**
  * One car in the catalog: a still poster that is swapped for a live, slowly
  * turning 3D view once it has loaded. Clicking hands the view's exact rectangle
  * and camera to the showroom, which grows out of it.
  */
 export function CarCard({ car, priority }: { car: Car; priority: boolean }) {
-  const spec = useMemo(() => buildCarSpec(car.design), [car])
-  const webgl = useWebGL()
-  const live = useStage((s) => !!s.ready[`card-${car.slug}`])
-  const [thumb, setThumb] = useState<HTMLElement | null>(null)
+  const { view, onClick, hover, showPoster } = useLiveCarView(car, car.slug)
   const paints = car.paintIds.map(getPaint)
-  const sceneError = useStage((s) => s.sceneError)
-
-  const onClick = (e: React.MouseEvent) => {
-    // Let modified clicks (new tab, new window) behave normally.
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
-    const pose = cardPoses.get(car.slug)?.()
-    if (!thumb || !pose || !live) return
-    const r = thumb.getBoundingClientRect()
-    useStage.getState().setHandoff({ slug: car.slug, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, ...pose })
-  }
 
   return (
     <Link
       href={`/cars/${car.slug}`}
       onClick={onClick}
-      onPointerEnter={() => cardHover.set(car.slug, true)}
-      onPointerLeave={() => cardHover.set(car.slug, false)}
-      onFocus={() => cardHover.set(car.slug, true)}
-      onBlur={() => cardHover.set(car.slug, false)}
+      {...hover}
       className="car-card group block rounded-panel"
       aria-label={`${car.name}, ${car.bodyStyle.toLowerCase()}. Open the 3D showroom.`}
     >
@@ -53,18 +71,12 @@ export function CarCard({ car, priority }: { car: Car; priority: boolean }) {
           fill
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           preload={priority}
-          className={`object-cover transition-opacity duration-300 ${live && !sceneError ? 'opacity-0' : 'opacity-100'}`}
+          className={`object-cover transition-opacity duration-300 ${showPoster ? 'opacity-100' : 'opacity-0'}`}
         />
-        <DomView ref={setThumb} className="absolute inset-0">
-          {webgl && thumb && !sceneError && (
-            <Suspense fallback={null}>
-              <CardScene car={car} spec={spec} thumb={thumb} />
-            </Suspense>
-          )}
-        </DomView>
+        {view}
       </div>
       <div className="mt-4 flex items-baseline justify-between gap-4">
-        <h2 className="font-display text-2xl leading-none">{car.name}</h2>
+        <h3 className="font-display text-2xl leading-none">{car.name}</h3>
         <p className="text-sm text-fg-muted">{car.bodyStyle}</p>
       </div>
       <p className="mt-2 text-base leading-relaxed text-fg-muted">{car.tagline}</p>

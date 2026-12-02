@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test'
 
 test('catalog lists every car and a card opens its showroom', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1, name: 'Open Showroom' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Explore every car in 3D' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Main' }).first()).toBeAttached()
+  await expect(page.getByRole('contentinfo')).toBeVisible()
   for (const name of ['Lumo', 'Sorrel', 'Vesper']) await expect(page.getByRole('link', { name: new RegExp(`^${name},`) })).toBeVisible()
   await expect(page.locator('canvas')).toBeAttached({ timeout: 15_000 })
 
