@@ -1,0 +1,8 @@
+# Never upload: source model downloads and secrets.
+/raw-assets
+/.sketchfab-token
+.env*
+/test-results
+/playwright-report
+/.next
+/node_modules
