@@ -1,26 +1,571 @@
 @import "tailwindcss";
 
+/*
+ * Theme tokens. Studio (light) is the default; Night redefines the same names
+ * when the device is in dark mode. Tailwind utilities read them through @theme,
+ * so `bg-surface`, `text-fg`, `border-fg/12` etc. follow the theme automatically.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --surface: #d9dcdf;
+  --surface-floor: #c9cdd1;
+  --text: #1e2226;
+  --text-muted: #525a62;
+  --indicator: #e8a317;
+  /* --paint and --paint-tone are rewritten by <PaintSync> when the paint changes. */
+  --paint: #2f5d7c;
+
+  --paint-ring: var(--paint);
+  --hairline: color-mix(in oklch, var(--text) 12%, transparent);
+
+  --margin: 1rem;
+  --frame: 1600px;
+  --panel-w: 22.5rem;
+
+  color-scheme: light dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Glacier White would vanish against the light wall: the selected ring uses text color. */
+:root[data-paint-tone="light"] {
+  --paint-ring: var(--text);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --surface: #1b1f24;
+    --surface-floor: #15181c;
+    --text: #e6e8ea;
+    --text-muted: #a3aab2;
+  }
+
+  :root[data-paint-tone="light"] {
+    --paint-ring: var(--paint);
+  }
+
+  /* Graphite Grey would vanish against the dark wall. */
+  :root[data-paint-tone="dark"] {
+    --paint-ring: var(--text);
   }
 }
 
+@media (min-width: 768px) {
+  :root {
+    --margin: 1.5rem;
+    --panel-w: 20rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --margin: 2rem;
+    --panel-w: 22.5rem;
+  }
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-floor: var(--surface-floor);
+  --color-fg: var(--text);
+  --color-fg-muted: var(--text-muted);
+  --color-indicator: var(--indicator);
+  --color-paint: var(--paint);
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-panel: 16px;
+  --radius-button: 10px;
+}
+
+/* ---------- Base ---------- */
+
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  height: 100%;
+}
+
+body {
+  background-color: var(--surface);
+  /* The studio cove: flat wall that fades into the floor where the car sits. */
+  background-image: linear-gradient(
+    to bottom,
+    var(--surface) 0%,
+    var(--surface) 48%,
+    var(--surface-floor) 100%
+  );
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font-sans);
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Archivo Expanded: the width axis at 125, weight 800. */
+.font-display {
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Focus: Graphite outline + amber halo (amber alone is only ~1.6:1 on Cove). */
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 4px var(--surface),
+    0 0 0 6px var(--indicator);
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Amber reaches 7.6:1 on the Night surface, so it can carry focus alone. */
+  :focus-visible {
+    outline-color: var(--indicator);
+    box-shadow: none;
+  }
+}
+
+/* ---------- Stage: where the car is drawn ---------- */
+
+/* Phone portrait: the car takes the top 58% of the screen. */
+.stage-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 58dvh;
+}
+
+@media (min-width: 768px) {
+  .stage-box {
+    height: auto;
+    bottom: 0;
+  }
+}
+
+/* Phone landscape: everything left of the 280 px control rail. */
+@media (max-height: 499.98px) and (orientation: landscape) {
+  .stage-box {
+    height: auto;
+    bottom: 0;
+    right: 280px;
+  }
+}
+
+.stage-canvas {
+  touch-action: none;
+}
+
+.stage-canvas:focus-visible {
+  outline-offset: -6px;
+  box-shadow: none;
+}
+
+/* ---------- Wall word ---------- */
+
+.wall-word {
+  position: absolute;
+  /* Set from the 3D scene: the car's projected roofline (see CameraRig). */
+  top: var(--wall-word-y, 31%);
+  left: max(var(--margin), calc((100vw - var(--frame)) / 2 + var(--margin)));
+  transform: translateY(-50%);
+  font-size: clamp(2.25rem, 12vw, 15rem);
+  line-height: 0.9;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Each word carries its own paint, so the outgoing word keeps its color while it fades. */
+.wall-word-item {
+  color: color-mix(in oklch, var(--word-paint) 40%, var(--surface));
+}
+
+.wall-word-item[data-tone="light"] {
+  color: color-mix(in oklch, var(--text-muted) 30%, var(--surface));
+}
+
+@media (prefers-color-scheme: dark) {
+  .wall-word-item[data-tone="light"] {
+    color: color-mix(in oklch, var(--word-paint) 40%, var(--surface));
+  }
+  .wall-word-item[data-tone="dark"] {
+    color: color-mix(in oklch, var(--text-muted) 30%, var(--surface));
+  }
+}
+
+@media (max-height: 499.98px) and (orientation: landscape) {
+  .wall-word {
+    font-size: clamp(2rem, 8vw, 5rem);
+  }
+}
+
+/* ---------- Controls dock ---------- */
+
+/*
+ * Phone portrait: a bottom sheet under the car.
+ * Phone landscape: a 280 px rail on the right.
+ * Tablet and up: the dock stretches over the frame and places each control in a corner,
+ * with the feature cards along the bottom.
+ */
+.dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem var(--margin) max(16px, env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--hairline);
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+}
+
+.dock > .dock-paint {
+  order: 1;
+}
+.dock > .dock-features {
+  order: 2;
+}
+.dock > .dock-view {
+  order: 3;
+}
+.dock > .dock-lights {
+  order: 4;
+}
+.dock > .dock-hint {
+  order: 5;
+}
+
+@media (max-height: 499.98px) and (orientation: landscape) {
+  .dock {
+    top: 0;
+    left: auto;
+    width: 280px;
+    height: auto;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom)) 16px;
+    border-top: 0;
+    border-left: 1px solid var(--hairline);
+    border-radius: var(--radius-panel) 0 0 var(--radius-panel);
+  }
+}
+
+@media (min-width: 768px) and (min-height: 500px) {
+  .dock {
+    top: 0;
+    height: auto;
+    max-width: var(--frame);
+    margin-inline: auto;
+    padding: var(--margin);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr auto auto;
+    grid-template-areas:
+      ". . view"
+      ". . ."
+      "paint lights hint"
+      "features features features";
+    align-items: end;
+    column-gap: 2rem;
+    row-gap: 1.25rem;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    pointer-events: none;
+  }
+
+  .dock > * {
+    pointer-events: auto;
+  }
+
+  .dock > .dock-view {
+    grid-area: view;
+    align-self: start;
+    justify-self: end;
+    margin-top: 0.125rem;
+  }
+  .dock > .dock-paint {
+    grid-area: paint;
+  }
+  .dock > .dock-lights {
+    grid-area: lights;
+    justify-self: center;
+  }
+  .dock > .dock-hint {
+    grid-area: hint;
+    justify-self: end;
+    text-align: right;
+    max-width: 22rem;
+  }
+  .dock > .dock-features {
+    grid-area: features;
+  }
+}
+
+/* Feature cards scroll sideways; the bar stays thin and quiet. */
+.feature-strip {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--text) 20%, transparent) transparent;
+  scroll-padding-inline: 0.25rem;
+}
+
+.feature-card {
+  border-width: 1px;
+}
+
+.feature-card[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--paint-ring);
+}
+
+@media (hover: hover) {
+  .feature-card:hover {
+    border-color: color-mix(in oklch, var(--text) 35%, transparent);
+  }
+}
+
+/* Inside view: the dark cabin fills the screen, so controls sit on solid cards. */
+@media (min-width: 768px) and (min-height: 500px) {
+  [data-view="inside"] .dock > .dock-paint,
+  [data-view="inside"] .dock > .dock-lights,
+  [data-view="inside"] .dock > .dock-hint,
+  [data-view="inside"] .dock > .dock-features {
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-panel);
+  }
+}
+
+[data-view="inside"] .site-title {
+  background: var(--surface);
+  border-bottom-right-radius: var(--radius-panel);
+}
+
+/* Back link and model name share the top row with the view switch. */
+.site-title {
+  position: absolute;
+  top: 0;
+  left: max(0px, calc((100vw - var(--frame)) / 2));
+  padding: var(--margin);
+  pointer-events: none;
+}
+
+/* ---------- Feature panel ---------- */
+
+.feature-panel {
+  position: absolute;
+  right: max(var(--margin), calc((100vw - var(--frame)) / 2 + var(--margin)));
+  top: calc(50% - 3rem);
+  width: var(--panel-w);
+  max-height: calc(100dvh - 2 * var(--margin) - 16rem);
+  overflow-y: auto;
+}
+
+/* ---------- Catalog ---------- */
+
+.card-thumb {
+  background:
+    linear-gradient(to bottom, var(--surface) 0%, var(--surface) 45%, var(--surface-floor) 100%);
+}
+
+@media (hover: hover) {
+  .car-card:hover .card-thumb {
+    border-color: color-mix(in oklch, var(--text) 30%, transparent);
+  }
+  .car-card:hover .card-cta {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ---------- Cursors ---------- */
+
+/* Tailwind 4 resets buttons to the default cursor; anything clickable gets the hand. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="switch"],
+a[href],
+label[for],
+summary {
+  cursor: pointer;
+}
+
+/* The 3D view: an open hand to rotate, a closed one while dragging. */
+.stage-canvas {
+  cursor: grab;
+}
+.stage-canvas:active {
+  cursor: grabbing;
+}
+
+/* ---------- Paint chips ---------- */
+
+.swatch {
+  --edge: inset 0 0 0 1px color-mix(in oklch, var(--text) 15%, transparent);
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 32% 28%, color-mix(in oklch, var(--swatch) 50%, white) 0%, transparent 40%),
+    radial-gradient(circle at 50% 50%, var(--swatch) 55%, color-mix(in oklch, var(--swatch) 70%, black) 100%);
+  box-shadow: var(--edge);
+  transition: box-shadow 200ms ease-out;
+}
+
+@media (min-width: 1024px) {
+  .swatch {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+/* The 280 px landscape rail fits five 40 px chips with 12 px gaps. */
+@media (max-height: 499.98px) and (orientation: landscape) {
+  .swatch {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+/* Satin: smaller, softer highlight. */
+.swatch[data-finish="satin"] {
+  background:
+    radial-gradient(circle at 32% 28%, color-mix(in oklch, var(--swatch) 75%, white) 0%, transparent 25%),
+    radial-gradient(circle at 50% 50%, var(--swatch) 55%, color-mix(in oklch, var(--swatch) 70%, black) 100%);
+}
+
+/* Solid: a small, crisp highlight. */
+.swatch[data-finish="solid"] {
+  background:
+    radial-gradient(circle at 32% 28%, color-mix(in oklch, var(--swatch) 50%, white) 0%, transparent 30%),
+    radial-gradient(circle at 50% 50%, var(--swatch) 55%, color-mix(in oklch, var(--swatch) 70%, black) 100%);
+}
+
+/* Selected: 2 px ring in the paint color with a 3 px gap. */
+.swatch[aria-pressed="true"] {
+  box-shadow:
+    var(--edge),
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--paint-ring);
+}
+
+.swatch:focus-visible {
+  outline-offset: 7px;
+  box-shadow:
+    var(--edge),
+    0 0 0 9px var(--surface),
+    0 0 0 11px var(--indicator);
+}
+
+.swatch[aria-pressed="true"]:focus-visible {
+  box-shadow:
+    var(--edge),
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--paint-ring),
+    0 0 0 9px var(--surface),
+    0 0 0 11px var(--indicator);
+}
+
+@media (prefers-color-scheme: dark) {
+  .swatch:focus-visible {
+    box-shadow: var(--edge);
+  }
+  .swatch[aria-pressed="true"]:focus-visible {
+    box-shadow:
+      var(--edge),
+      0 0 0 3px var(--surface),
+      0 0 0 5px var(--paint-ring);
+  }
+}
+
+/* ---------- Hotspot markers ---------- */
+
+.hotspot {
+  /* Placed every frame by HotspotTracker with a transform. */
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  border: 2px solid var(--indicator);
+  background: color-mix(in oklch, var(--surface) 55%, transparent);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+  /*
+   * Never scale or transform the button itself on hover: its transform is its
+   * position, and `scale` would multiply that position and make it jump.
+   */
+  transition:
+    opacity 200ms ease-out,
+    background-color 150ms ease-out,
+    border-width 150ms ease-out;
+}
+
+/* Keeps the touch target at 44 px. */
+.hotspot::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+}
+
+.hotspot::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--indicator);
+  transition: transform 150ms ease-out;
+}
+
+.hotspot[aria-expanded="true"] {
+  background: var(--indicator);
+}
+
+.hotspot[aria-expanded="true"]::after {
+  background: #1e2226;
+}
+
+.hotspot[data-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .hotspot {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .hotspot::before {
+    inset: -8px;
+  }
+}
+
+@media (hover: hover) {
+  .hotspot:hover {
+    border-width: 3px;
+    background: color-mix(in oklch, var(--surface) 75%, transparent);
+  }
+  .hotspot:hover::after {
+    transform: scale(1.35);
+  }
+  .button-quiet:hover {
+    background: color-mix(in oklch, var(--text) 7%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+  }
 }

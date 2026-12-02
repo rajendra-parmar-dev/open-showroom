@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# original, uncompressed 3D assets (keep out of git)
+/raw-assets/
+
+# test output
+/test-results/
+/playwright-report/
+/playwright/.cache/
